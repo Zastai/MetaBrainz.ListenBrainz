@@ -39,8 +39,8 @@ internal sealed class RelatedResourceReader : ObjectReader<RelatedResource> {
       reader.Read();
     }
     return new RelatedResource {
-      Location = location ?? throw new JsonException("Required resource location not found."),
-      Type = type ?? throw new JsonException("Required resource relation type not found."),
+      Location = location ?? throw new MissingField("url"),
+      Type = type ?? throw new MissingField("type"),
       UnhandledProperties = rest,
     };
   }
