@@ -10,6 +10,10 @@ on:
     branches:
       - 'main'
 
+permissions:
+  contents: read
+  id-token: write # Required for OIDC (NuGet Login)
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,15 +25,13 @@ jobs:
 
     steps:
     - name: Check out the project
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
     - name: Set up .NET ${{env.dotnet-version}}
-      uses: actions/setup-dotnet@v5
+      uses: actions/setup-dotnet@v6
       id: setup
       with:
         dotnet-version: ${{env.dotnet-version}}
         dotnet-quality: ga
-      env:
-        NUGET_AUTH_TOKEN: ${{secrets.GITHUB_TOKEN}}
     - name: Create global.json to force use of .NET SDK ${{steps.setup.outputs.dotnet-version}}
       run: echo '{"sdk":{"version":"${{steps.setup.outputs.dotnet-version}}"}}' > ./global.json
     - name: Run build script (${{matrix.configuration}})
@@ -45,9 +47,16 @@ jobs:
       with:
         name: NuGet Packages (${{matrix.configuration}})
         path: "output/package/${{matrix.configuration}}/*.*nupkg"
-    - name: Publish (NuGet - GitHub Packages)
+    - name: "Publish: NuGet Login"
+      id: login
       if: matrix.configuration == 'Release' && startsWith(github.ref, 'refs/tags/v')
-      run: "dotnet nuget push output/package/${{matrix.configuration}}/*.nupkg --skip-duplicate -s https://nuget.pkg.github.com/zastai/index.json -k ${{secrets.GITHUB_TOKEN}}"
-    - name: Publish (NuGet - nuget.org)
+      uses: NuGet/login@v1
+      with:
+        user: Zastai
+    - name: "Publish: NuGet Push"
       if: matrix.configuration == 'Release' && startsWith(github.ref, 'refs/tags/v')
-      run: "dotnet nuget push output/package/${{matrix.configuration}}/*.nupkg --skip-duplicate -s https://api.nuget.org/v3/index.json -k ${{secrets.NUGET_API_KEY}}"
+      run: >
+        dotnet nuget push "output/package/${{matrix.configuration}}/*.nupkg"
+        --api-key ${{steps.login.outputs.NUGET_API_KEY}}
+        --source https://api.nuget.org/v3/index.json
+        --skip-duplicate
