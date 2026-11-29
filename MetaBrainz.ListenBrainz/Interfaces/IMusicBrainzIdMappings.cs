@@ -30,6 +30,12 @@ public interface IMusicBrainzIdMappings {
   /// <summary>The name for the track's recording in the MusicBrainz database.</summary>
   string? RecordingName { get; }
 
+  /// <summary>Any resources that are related to this track.</summary>
+  IReadOnlyList<IRelatedResource>? RelatedResources { get; }
+
+  /// <summary>The MusicBrainz ID for the track's release group.</summary>
+  Guid? ReleaseGroupId { get; }
+
   /// <summary>The MusicBrainz ID for the track's release.</summary>
   Guid? ReleaseId { get; }
 

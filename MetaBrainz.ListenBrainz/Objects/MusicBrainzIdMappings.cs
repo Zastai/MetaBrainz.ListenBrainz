@@ -23,6 +23,10 @@ internal sealed class MusicBrainzIdMappings : JsonBasedObject, IMusicBrainzIdMap
 
   public string? RecordingName { get; init; }
 
+  public IReadOnlyList<IRelatedResource>? RelatedResources { get; init; }
+
+  public Guid? ReleaseGroupId { get; init; }
+
   public Guid? ReleaseId { get; init; }
 
 }

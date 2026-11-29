@@ -20,7 +20,9 @@ internal sealed class MusicBrainzIdMappingsReader : ObjectReader<MusicBrainzIdMa
     IReadOnlyList<IArtistCredit>? credits = null;
     string? name = null;
     Guid? recording = null;
+    IReadOnlyList<IRelatedResource>? relatedUrls = null;
     Guid? release = null;
+    Guid? releaseGroup = null;
     Dictionary<string, object?>? rest = null;
     while (reader.TokenType == JsonTokenType.PropertyName) {
       var prop = reader.GetPropertyName();
@@ -45,8 +47,14 @@ internal sealed class MusicBrainzIdMappingsReader : ObjectReader<MusicBrainzIdMa
           case "recording_name":
             name = reader.GetString();
             break;
+          case "release_group_mbid":
+            releaseGroup = reader.GetOptionalGuid();
+            break;
           case "release_mbid":
-            release= reader.GetOptionalGuid();
+            release = reader.GetOptionalGuid();
+            break;
+          case "url_rels":
+            relatedUrls = reader.ReadList(RelatedResourceReader.Instance, options);
             break;
           default:
             rest ??= [ ];
@@ -66,6 +74,8 @@ internal sealed class MusicBrainzIdMappingsReader : ObjectReader<MusicBrainzIdMa
       CoverArtReleaseId = caaRelease,
       RecordingId = recording,
       RecordingName = name,
+      RelatedResources = relatedUrls,
+      ReleaseGroupId = releaseGroup,
       ReleaseId = release,
       UnhandledProperties = rest,
     };

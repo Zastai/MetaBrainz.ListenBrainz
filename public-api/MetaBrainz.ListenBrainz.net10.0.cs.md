@@ -946,6 +946,14 @@ public interface IMusicBrainzIdMappings {
     public abstract get;
   }
 
+  System.Collections.Generic.IReadOnlyList<IRelatedResource>? RelatedResources {
+    public abstract get;
+  }
+
+  System.Guid? ReleaseGroupId {
+    public abstract get;
+  }
+
   System.Guid? ReleaseId {
     public abstract get;
   }
@@ -1139,6 +1147,22 @@ public interface IRecordingStatistics : IStatistics, MetaBrainz.Common.Json.IJso
   }
 
   int? TotalCount {
+    public abstract get;
+  }
+
+}
+```
+
+### Type: IRelatedResource
+
+```cs
+public interface IRelatedResource {
+
+  System.Uri Location {
+    public abstract get;
+  }
+
+  string Type {
     public abstract get;
   }
 
