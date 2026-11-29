@@ -9,4 +9,6 @@ internal sealed class YearInMusic : JsonBasedObject, IYearInMusic {
 
   public required string User { get; init; }
 
+  public required short Year { get; init; }
+
 }

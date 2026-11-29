@@ -1,17 +1,16 @@
-﻿### Unspecified Result Format (currently 2024)
+﻿### Current Result Format: Last Available Year
 GET https://api.listenbrainz.org/1/stats/user/{{lb-user-name}}/year-in-music
 
-### 2021 Result Format
-GET https://api.listenbrainz.org/1/stats/user/{{lb-user-name}}/year-in-music/2021
-
-### 2022 Result Format
-GET https://api.listenbrainz.org/1/stats/user/{{lb-user-name}}/year-in-music/2022
-
-### 2023 Result Format
-GET https://api.listenbrainz.org/1/stats/user/{{lb-user-name}}/year-in-music/2023
-
-### 2024 Result Format
-GET https://api.listenbrainz.org/1/stats/user/{{lb-user-name}}/year-in-music/2024
-
-### 2025 Result Format
+### Current Result Format: 2025
 GET https://api.listenbrainz.org/1/stats/user/{{lb-user-name}}/year-in-music/2025
+
+# --- Legacy Formats - Not Currently Modeled ---
+
+### Legacy Result Format: 2021
+GET https://api.listenbrainz.org/1/stats/user/{{lb-user-name}}/year-in-music/legacy/2021
+
+### Legacy Result Format: 2022
+GET https://api.listenbrainz.org/1/stats/user/{{lb-user-name}}/year-in-music/legacy/2022
+
+### Legacy Result Format: 2023 and later
+GET https://api.listenbrainz.org/1/stats/user/{{lb-user-name}}/year-in-music/legacy/2023

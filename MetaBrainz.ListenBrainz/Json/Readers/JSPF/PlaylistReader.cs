@@ -17,76 +17,53 @@ internal class PlaylistReader : ObjectReader<Playlist> {
 
   protected override Playlist ReadObjectContents(ref Utf8JsonReader reader, JsonSerializerOptions options) {
     Dictionary<string, object?>? rest = null;
-    return this.ReadPlaylist(ref reader, options, ref rest);
-  }
-
-  private Playlist ReadObjectForPlaylist(ref Utf8JsonReader reader, JsonSerializerOptions options,
-                                      ref Dictionary<string, object?>? rest) {
-    if (reader.TokenType != JsonTokenType.StartObject) {
-      throw new JsonException("Expected start of playlist object not found.");
+    // skip properties before the 'playlist' envelope (even though we do not expect any)
+    while (reader.TokenType != JsonTokenType.PropertyName) {
+      var prop = reader.GetPropertyName();
+      if (prop is "playlist") {
+        break;
+      }
+      try {
+        reader.Read();
+        rest ??= [ ];
+        rest[$"playlist-wrapper:{prop}"] = reader.GetOptionalObject(options);
+      }
+      catch (Exception e) {
+        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+      }
+      reader.Read();
+    }
+    if (reader.TokenType != JsonTokenType.PropertyName || reader.GetPropertyName() is not "playlist") {
+      throw new JsonException("Expected playlist envelope not found.");
     }
     reader.Read();
-    var playlist = this.ReadPlaylist(ref reader, options, ref rest);
-    if (reader.TokenType != JsonTokenType.EndObject) {
-      throw new JsonException("Expected end of playlist data not found.");
+    if (reader.TokenType != JsonTokenType.StartObject) {
+      throw new JsonException("Expected start of playlist data not found.");
     }
-    return playlist;
+    reader.Read();
+    var result = PlaylistReader.ReadPlaylistData(ref reader, options, ref rest);
+    if (reader.TokenType != JsonTokenType.EndObject) {
+      throw new JsonException($"Expected end of playlist data not found (current token: {reader.TokenType}).");
+    }
+    reader.Read();
+    // skip properties after the 'playlist' envelope (even though we do not expect any)
+    while (reader.TokenType == JsonTokenType.PropertyName) {
+      var prop = reader.GetPropertyName();
+      try {
+        reader.Read();
+        rest ??= [ ];
+        rest[$"playlist-wrapper:{prop}"] = reader.GetOptionalObject(options);
+      }
+      catch (Exception e) {
+        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+      }
+      reader.Read();
+    }
+    return result;
   }
 
-  private Playlist ReadPlaylist(ref Utf8JsonReader reader, JsonSerializerOptions options, ref Dictionary<string, object?>? rest) {
-    if (reader.TokenType == JsonTokenType.PropertyName) {
-      var prop = reader.GetPropertyName();
-      // Check for the ListenBrainz envelope: { jspf: <playlist>, mbid: guid }
-      if (prop is "jspf" or "mbid") {
-        Playlist? playlist = null;
-        while (reader.TokenType == JsonTokenType.PropertyName) {
-          prop = reader.GetPropertyName();
-          try {
-            reader.Read();
-            switch (prop) {
-              case "jspf":
-                playlist = this.ReadObjectForPlaylist(ref reader, options, ref rest);
-                break;
-              case "mbid":
-                rest ??= [ ];
-                rest["listenbrainz:mbid"] = reader.GetGuid();
-                break;
-              default:
-                rest ??= [ ];
-                rest[prop] = reader.GetOptionalObject(options);
-                break;
-            }
-          }
-          catch (Exception e) {
-            throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
-          }
-          reader.Read();
-        }
-        if (playlist is null) {
-          throw new JsonException("Expected 'jspf' property not found.");
-        }
-        return playlist;
-      }
-      // Check for the outer JSPF layer: { playlist: <playlist> }
-      if (prop is "playlist") {
-        reader.Read();
-        var playlist = this.ReadObjectForPlaylist(ref reader, options, ref rest);
-        reader.Read();
-        while (reader.TokenType == JsonTokenType.PropertyName) {
-          prop = reader.GetPropertyName();
-          try {
-            reader.Read();
-            rest ??= [ ];
-            rest[$"playlist-wrapper:{prop}"] = reader.GetOptionalObject(options);
-          }
-          catch (Exception e) {
-            throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
-          }
-          reader.Read();
-        }
-        return playlist;
-      }
-    }
+  private static Playlist ReadPlaylistData(ref Utf8JsonReader reader, JsonSerializerOptions options,
+                                       ref Dictionary<string, object?>? rest) {
     string? annotation = null;
     IReadOnlyList<INamedUri>? attribution = null;
     DateTimeOffset? date = null;
@@ -181,6 +158,7 @@ internal class PlaylistReader : ObjectReader<Playlist> {
       Tracks = tracks ?? [ ],
       UnhandledProperties = rest,
     };
+
     bool ReadExtensionData(ref Utf8JsonReader r, JsonSerializerOptions o) {
       musicBrainz = r.GetOptionalObject(MusicBrainzPlaylistReader.Instance, o);
       return true;

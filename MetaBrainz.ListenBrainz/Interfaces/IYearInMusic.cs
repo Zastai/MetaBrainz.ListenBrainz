@@ -11,4 +11,7 @@ public interface IYearInMusic : IJsonBasedObject {
   /// <summary>The user for whom the information was computed.</summary>
   string User { get; }
 
+  /// <summary>The year for which the information was computed.</summary>
+  short Year { get; }
+
 }
