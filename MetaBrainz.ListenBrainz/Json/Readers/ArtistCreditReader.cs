@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -38,14 +39,14 @@ internal class ArtistCreditReader : ObjectReader<ArtistCredit> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     return new ArtistCredit {
-      CreditedName = creditedName ?? throw new JsonException("Expected artist credit name not found or null."),
-      Id = id ?? throw new JsonException("Expected artist ID not found or null."),
-      JoinPhrase = joinPhrase ?? throw new JsonException("Expected join phrase not found or null."),
+      CreditedName = creditedName ?? throw new MissingProperty("artist_credit_name"),
+      Id = id ?? throw new MissingProperty("artist_mbid"),
+      JoinPhrase = joinPhrase ?? throw new MissingProperty("join_phrase"),
       UnhandledProperties = rest,
     };
   }

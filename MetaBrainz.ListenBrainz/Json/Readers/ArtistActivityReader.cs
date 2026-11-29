@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 
 using MetaBrainz.Common.Json;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -56,16 +57,16 @@ internal class ArtistActivityReader : PayloadReader<ArtistActivity> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     return new ArtistActivity {
-      Artists = artists ?? throw new JsonException("Expected artist activity not found or null."),
-      LastUpdated = lastUpdated ?? throw new JsonException("Expected last-updated timestamp not found or null."),
+      Artists = artists ?? throw new MissingProperty("artist_activity"),
+      LastUpdated = lastUpdated ?? throw new MissingProperty("last_updated"),
       NewestListen = newestListen,
       OldestListen = oldestListen,
-      Range = range ?? throw new JsonException("Expected range not found or null."),
+      Range = range ?? throw new MissingProperty("range"),
       UnhandledProperties = rest,
       User = user,
     };

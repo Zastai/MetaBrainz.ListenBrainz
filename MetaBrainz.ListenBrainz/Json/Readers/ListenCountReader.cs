@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 
 using MetaBrainz.Common.Json;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -29,12 +30,12 @@ internal sealed class ListenCountReader : PayloadReader<ListenCount> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     return new ListenCount {
-      Count = count ?? throw new JsonException("Expected listen count not found or null."),
+      Count = count ?? throw new MissingProperty("count"),
       UnhandledProperties = rest,
     };
   }

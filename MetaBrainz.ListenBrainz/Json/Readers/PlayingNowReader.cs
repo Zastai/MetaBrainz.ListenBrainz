@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.ListenBrainz.Interfaces;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -57,12 +58,12 @@ internal sealed class PlayingNowReader : PayloadReader<PlayingNow> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     if (count is null) {
-      throw new JsonException("Expected listen count not found or null.");
+      throw new MissingProperty("count");
     }
     if (count > 1) {
       throw new JsonException($"Too many listens reported (expected at most one; got {count}).");
@@ -79,7 +80,7 @@ internal sealed class PlayingNowReader : PayloadReader<PlayingNow> {
     return new PlayingNow {
       Track = track,
       UnhandledProperties = rest,
-      User = user ?? throw new JsonException("Expected user id not found or null."),
+      User = user ?? throw new MissingProperty("user_id"),
     };
   }
 

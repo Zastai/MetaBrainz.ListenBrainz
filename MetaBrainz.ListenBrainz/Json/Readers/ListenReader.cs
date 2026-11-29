@@ -5,6 +5,7 @@ using System.Text.Json;
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
 using MetaBrainz.ListenBrainz.Interfaces;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -47,23 +48,23 @@ internal class ListenReader : ObjectReader<Listen> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     if (inserted is null) {
-      throw new JsonException("Expected inserted-at timestamp not found or null.");
+      throw new MissingProperty("inserted_at");
     }
     if (listened is null) {
-      throw new JsonException("Expected listened-at timestamp not found or null.");
+      throw new MissingProperty("listened_at");
     }
     return new Listen {
       InsertedAt = DateTimeOffset.FromUnixTimeSeconds(inserted.Value),
       ListenedAt = DateTimeOffset.FromUnixTimeSeconds(listened.Value),
-      MessyRecordingId = msid ?? throw new JsonException("Expected MessyBrainz recording id not found or null."),
-      Track = track ?? throw new JsonException("Expected track metadata not found or null."),
+      MessyRecordingId = msid ?? throw new MissingProperty("recording_msid"),
+      Track = track ?? throw new MissingProperty("track_metadata"),
       UnhandledProperties = rest,
-      User = user ?? throw new JsonException("Expected user name not found or null."),
+      User = user ?? throw new MissingProperty("user_name"),
     };
   }
 

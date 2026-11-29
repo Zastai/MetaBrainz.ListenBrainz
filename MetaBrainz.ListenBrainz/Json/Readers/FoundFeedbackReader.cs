@@ -5,6 +5,7 @@ using System.Text.Json;
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
 using MetaBrainz.ListenBrainz.Interfaces;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -43,15 +44,15 @@ internal sealed class FoundFeedbackReader : ObjectReader<FoundFeedback> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     return new FoundFeedback {
-      Count = count ?? throw new MissingField("count"),
-      Feedback = feedback ?? throw new MissingField("feedback"),
-      Offset = offset ?? throw new MissingField("offset"),
-      TotalCount = totalCount ?? throw new MissingField("playlist_count"),
+      Count = count ?? throw new MissingProperty("count"),
+      Feedback = feedback ?? throw new MissingProperty("feedback"),
+      Offset = offset ?? throw new MissingProperty("offset"),
+      TotalCount = totalCount ?? throw new MissingProperty("playlist_count"),
       UnhandledProperties = rest,
     };
   }

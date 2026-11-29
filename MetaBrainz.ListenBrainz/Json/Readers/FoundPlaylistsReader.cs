@@ -5,6 +5,7 @@ using System.Text.Json;
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
 using MetaBrainz.ListenBrainz.Interfaces.JSPF;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Json.Readers.JSPF;
 using MetaBrainz.ListenBrainz.Objects;
 
@@ -44,15 +45,15 @@ internal sealed class FoundPlaylistsReader : ObjectReader<FoundPlaylists> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     return new FoundPlaylists {
-      Count = count ?? throw new MissingField("count"),
-      Offset = offset ?? throw new MissingField("offset"),
-      Playlists = playlists ?? throw new MissingField("playlists"),
-      TotalCount = totalCount ?? throw new MissingField("playlist_count"),
+      Count = count ?? throw new MissingProperty("count"),
+      Offset = offset ?? throw new MissingProperty("offset"),
+      Playlists = playlists ?? throw new MissingProperty("playlists"),
+      TotalCount = totalCount ?? throw new MissingProperty("playlist_count"),
       UnhandledProperties = rest,
     };
   }

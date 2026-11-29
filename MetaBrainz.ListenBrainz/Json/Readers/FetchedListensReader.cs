@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.ListenBrainz.Interfaces;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -46,22 +47,22 @@ internal sealed class FetchedListensReader : PayloadReader<FetchedListens> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     if (newest is null) {
-      throw new JsonException("Expected latest-listen timestamp not found or null.");
+      throw new MissingProperty("latest_listen_ts");
     }
     if (oldest is null) {
-      throw new JsonException("Expected oldest-listen timestamp not found or null.");
+      throw new MissingProperty("oldest_listen_ts");
     }
     return new FetchedListens {
       Listens = listens.VerifyPayloadContents(count),
       Newest = DateTimeOffset.FromUnixTimeSeconds(newest.Value),
       Oldest = DateTimeOffset.FromUnixTimeSeconds(oldest.Value),
       UnhandledProperties = rest,
-      User = user ?? throw new JsonException("Expected user id not found or null."),
+      User = user ?? throw new MissingProperty("user_id"),
     };
   }
 

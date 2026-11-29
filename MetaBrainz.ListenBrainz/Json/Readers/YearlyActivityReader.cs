@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -34,14 +35,14 @@ internal sealed class YearlyActivityReader : ObjectReader<YearlyActivity> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     return new YearlyActivity {
-      ListenCount = listenCount ?? throw new JsonException("Expected listen count not found or null."),
+      ListenCount = listenCount ?? throw new MissingProperty("listen_count"),
       UnhandledProperties = rest,
-      Year = year ?? throw new JsonException("Expected year not found or null."),
+      Year = year ?? throw new MissingProperty("year"),
     };
   }
 

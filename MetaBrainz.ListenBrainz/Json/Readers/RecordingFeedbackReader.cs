@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -50,21 +51,21 @@ internal sealed class RecordingFeedbackReader : ObjectReader<RecordingFeedback> 
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     if (created is null) {
-      throw new JsonException("Expected created timestamp not found or null.");
+      throw new MissingProperty("created");
     }
     return new RecordingFeedback {
       Created = DateTimeOffset.FromUnixTimeSeconds(created.Value),
       Id = mbid,
       MessyId = msid,
-      Score = score ?? throw new JsonException("Expected score not found or null."),
+      Score = score ?? throw new MissingProperty("score"),
       TrackMetadata = trackMetadata,
       UnhandledProperties = rest,
-      User = user ?? throw new JsonException("Expected user name not found or null."),
+      User = user ?? throw new MissingProperty("user_id"),
     };
   }
 

@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -38,14 +39,14 @@ internal sealed class TopGenreReader : ObjectReader<TopGenre> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     return new TopGenre {
-      Genre = genre ?? throw new MissingField("genre"),
-      ListenCount = count ?? throw new MissingField("genre_count"),
-      Percentage = percentage ?? throw new MissingField("genre_count_percent"),
+      Genre = genre ?? throw new MissingProperty("genre"),
+      ListenCount = count ?? throw new MissingProperty("genre_count"),
+      Percentage = percentage ?? throw new MissingProperty("genre_count_percent"),
       UnhandledProperties = rest,
     };
   }

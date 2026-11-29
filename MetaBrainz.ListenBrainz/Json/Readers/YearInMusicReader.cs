@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.ListenBrainz.Interfaces;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -38,14 +39,14 @@ internal class YearInMusicReader : PayloadReader<YearInMusic> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     return new YearInMusic {
-      Data = data ?? throw new MissingField("data"),
-      User = user ?? throw new MissingField("user_name"),
-      Year = year ?? throw new MissingField("year"),
+      Data = data ?? throw new MissingProperty("data"),
+      User = user ?? throw new MissingProperty("user_name"),
+      Year = year ?? throw new MissingProperty("year"),
       UnhandledProperties = rest,
     };
   }

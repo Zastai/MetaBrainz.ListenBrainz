@@ -5,6 +5,7 @@ using System.Text.Json;
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
 using MetaBrainz.ListenBrainz.Interfaces;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -72,7 +73,7 @@ internal class NewReleaseReader : ObjectReader<NewRelease> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
@@ -86,7 +87,7 @@ internal class NewReleaseReader : ObjectReader<NewRelease> {
       FirstReleaseDate = firstReleaseDate,
       ReleaseGroupId = releaseGroupId,
       ReleaseId = releaseId,
-      Title = title ?? throw new JsonException("Expected release title not found or null."),
+      Title = title ?? throw new MissingProperty("title"),
       Type = type,
       UnhandledProperties = rest,
     };

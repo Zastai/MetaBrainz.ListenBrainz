@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -34,13 +35,13 @@ internal class TopListenerReader : ObjectReader<TopListener> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     return new TopListener {
-      ListenCount = listenCount ?? throw new JsonException("Expected listen count not found or null."),
-      UserName = name ?? throw new JsonException("Expected user name not found or null."),
+      ListenCount = listenCount ?? throw new MissingProperty("listen_count"),
+      UserName = name ?? throw new MissingProperty("user_name"),
       UnhandledProperties = rest,
     };
   }

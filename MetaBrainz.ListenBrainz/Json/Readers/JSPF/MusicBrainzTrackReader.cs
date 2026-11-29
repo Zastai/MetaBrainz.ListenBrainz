@@ -5,6 +5,7 @@ using System.Text.Json;
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
 using MetaBrainz.ListenBrainz.Interfaces;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects.JSPF;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers.JSPF;
@@ -37,41 +38,40 @@ internal class MusicBrainzTrackReader : ObjectReader<MusicBrainzTrack> {
           case "additional_metadata":
             if (reader.TokenType == JsonTokenType.Null) {
               additionalMetadata = null;
+              break;
             }
-            else if (reader.TokenType == JsonTokenType.StartObject) {
+            if (reader.TokenType != JsonTokenType.StartObject) {
+              throw new MissingStartOfObject("additional_metadata");
+            }
+            reader.Read();
+            while (reader.TokenType == JsonTokenType.PropertyName) {
+              var key = reader.GetPropertyName();
               reader.Read();
-              while (reader.TokenType == JsonTokenType.PropertyName) {
-                var key = reader.GetPropertyName();
-                reader.Read();
-                try {
-                  switch (key) {
-                    case "artists":
-                      credits = reader.ReadList(ArtistCreditReader.Instance, options);
-                      break;
-                    case "caa_id":
-                      caaId = reader.GetOptionalInt64();
-                      break;
-                    case "caa_release_mbid":
-                      caaRelease = reader.GetOptionalGuid();
-                      break;
-                    default:
-                      // not a well-known value, so store it generically
-                      additionalMetadata ??= [];
-                      additionalMetadata.Add(key, reader.GetOptionalObject(AnyObjectReader.Instance, options));
-                      break;
-                  }
+              try {
+                switch (key) {
+                  case "artists":
+                    credits = reader.ReadList(ArtistCreditReader.Instance, options);
+                    break;
+                  case "caa_id":
+                    caaId = reader.GetOptionalInt64();
+                    break;
+                  case "caa_release_mbid":
+                    caaRelease = reader.GetOptionalGuid();
+                    break;
+                  default:
+                    // not a well-known value, so store it generically
+                    additionalMetadata ??= [];
+                    additionalMetadata.Add(key, reader.GetOptionalObject(AnyObjectReader.Instance, options));
+                    break;
                 }
-                catch (Exception e) {
-                  throw new JsonException($"Failed to deserialize additional metadata item '{key}'.", e);
-                }
-                reader.Read();
               }
-              if (reader.TokenType != JsonTokenType.EndObject) {
-                throw new JsonException("Expected end of dictionary not found.");
+              catch (Exception e) {
+                throw new FailedProperty($"additional_metadata:{key}", e);
               }
+              reader.Read();
             }
-            else {
-              throw new JsonException("Expected start of dictionary not found.");
+            if (reader.TokenType != JsonTokenType.EndObject) {
+              throw new MissingEndOfObject("additional_metadata");
             }
             break;
           case "artist_identifiers":
@@ -87,7 +87,7 @@ internal class MusicBrainzTrackReader : ObjectReader<MusicBrainzTrack> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }

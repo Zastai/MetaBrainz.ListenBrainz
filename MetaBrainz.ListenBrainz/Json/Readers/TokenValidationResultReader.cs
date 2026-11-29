@@ -5,6 +5,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -43,13 +44,13 @@ internal sealed class TokenValidationResultReader : ObjectReader<TokenValidation
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     return new TokenValidationResult {
-      Code = (HttpStatusCode) (code ?? throw new JsonException("Expected status code not found or null.")),
-      Message = message ?? throw new JsonException("Expected message not found or null."),
+      Code = (HttpStatusCode) (code ?? throw new MissingProperty("code")),
+      Message = message ?? throw new MissingProperty("message"),
       UnhandledProperties = rest,
       User = user,
       Valid = valid,

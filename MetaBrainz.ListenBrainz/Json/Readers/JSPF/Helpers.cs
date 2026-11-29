@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers.JSPF;
 
@@ -19,7 +20,7 @@ internal static class Helpers {
       return null;
     }
     if (reader.TokenType != JsonTokenType.StartObject) {
-      throw new JsonException("Expected start of extension data not found.");
+      throw new MissingStartOfObject("extension");
     }
     reader.Read();
     Dictionary<Uri, IReadOnlyList<object?>?>? extensions = null;
@@ -47,14 +48,11 @@ internal static class Helpers {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the data for the '{prop}' extension.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
-    if (reader.TokenType != JsonTokenType.EndObject) {
-      throw new JsonException("Expected end of extension data not found.");
-    }
-    return extensions;
+    return reader.TokenType == JsonTokenType.EndObject ? extensions : throw new MissingEndOfObject("extension");
   }
 
 }

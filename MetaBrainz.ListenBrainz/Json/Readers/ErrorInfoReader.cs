@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -34,13 +35,13 @@ internal sealed class ErrorInfoReader : ObjectReader<ErrorInfo> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     return new ErrorInfo {
-      Code = code ?? throw new JsonException("Expected error code not found or null."),
-      Error = error ?? throw new JsonException("Expected error message not found or null."),
+      Code = code ?? throw new MissingProperty("code"),
+      Error = error ?? throw new MissingProperty("error"),
       UnhandledProperties = rest,
     };
   }

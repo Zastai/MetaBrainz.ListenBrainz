@@ -5,6 +5,7 @@ using System.Text.Json;
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
 using MetaBrainz.ListenBrainz.Interfaces;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -47,14 +48,14 @@ internal sealed class TrackInfoReader : ObjectReader<TrackInfo> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     return new TrackInfo {
-      AdditionalInfo = info ?? throw new JsonException("Expected additional info not found or null."),
-      Artist = artist ?? throw new JsonException("Expected artist name not found or null."),
-      Name = name ?? throw new JsonException("Expected track name not found or null."),
+      AdditionalInfo = info ?? throw new MissingProperty("additional_info"),
+      Artist = artist ?? throw new MissingProperty("artist_name"),
+      Name = name ?? throw new MissingProperty("track_name"),
       MusicBrainzIdMappings = mapping,
       Release = release,
       UnhandledProperties = rest,
