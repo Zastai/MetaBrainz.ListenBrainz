@@ -1573,42 +1573,6 @@ public interface ITopRecording : MetaBrainz.Common.Json.IJsonBasedObject {
 }
 ```
 
-### Type: ITopRelease
-
-```cs
-public interface ITopRelease : MetaBrainz.Common.Json.IJsonBasedObject {
-
-  System.Collections.Generic.IReadOnlyList<System.Guid>? ArtistIds {
-    public abstract get;
-  }
-
-  string? ArtistName {
-    public abstract get;
-  }
-
-  long? CoverArtId {
-    public abstract get;
-  }
-
-  System.Guid? CoverArtReleaseId {
-    public abstract get;
-  }
-
-  System.Guid? Id {
-    public abstract get;
-  }
-
-  int ListenCount {
-    public abstract get;
-  }
-
-  string Name {
-    public abstract get;
-  }
-
-}
-```
-
 ### Type: ITrackInfo
 
 ```cs
@@ -1710,10 +1674,6 @@ public interface IYearInMusicData : MetaBrainz.Common.Json.IJsonBasedObject {
     public abstract get;
   }
 
-  string? MostProminentColor {
-    public abstract get;
-  }
-
   int? NewArtistsDiscovered {
     public abstract get;
   }
@@ -1723,10 +1683,6 @@ public interface IYearInMusicData : MetaBrainz.Common.Json.IJsonBasedObject {
   }
 
   int? RecordingCount {
-    public abstract get;
-  }
-
-  int? ReleaseCount {
     public abstract get;
   }
 
@@ -1746,10 +1702,6 @@ public interface IYearInMusicData : MetaBrainz.Common.Json.IJsonBasedObject {
     public abstract get;
   }
 
-  System.Collections.Generic.IReadOnlyDictionary<string, System.Uri>? TopDiscoveriesPlaylistCoverArt {
-    public abstract get;
-  }
-
   System.Collections.Generic.IReadOnlyList<ITopGenre>? TopGenres {
     public abstract get;
   }
@@ -1758,39 +1710,11 @@ public interface IYearInMusicData : MetaBrainz.Common.Json.IJsonBasedObject {
     public abstract get;
   }
 
-  System.Collections.Generic.IReadOnlyDictionary<string, System.Uri>? TopMissedRecordingsPlaylistCoverArt {
-    public abstract get;
-  }
-
-  MetaBrainz.ListenBrainz.Interfaces.JSPF.IPlaylist? TopNewRecordingsPlaylist {
-    public abstract get;
-  }
-
-  System.Collections.Generic.IReadOnlyDictionary<string, System.Uri>? TopNewRecordingsPlaylistCoverArt {
-    public abstract get;
-  }
-
   System.Collections.Generic.IReadOnlyList<ITopRecording>? TopRecordings {
     public abstract get;
   }
 
-  MetaBrainz.ListenBrainz.Interfaces.JSPF.IPlaylist? TopRecordingsPlaylist {
-    public abstract get;
-  }
-
-  System.Collections.Generic.IReadOnlyDictionary<string, System.Uri>? TopRecordingsPlaylistCoverArt {
-    public abstract get;
-  }
-
   System.Collections.Generic.IReadOnlyList<IReleaseGroupInfo>? TopReleaseGroups {
-    public abstract get;
-  }
-
-  System.Collections.Generic.IReadOnlyList<ITopRelease>? TopReleases {
-    public abstract get;
-  }
-
-  System.Collections.Generic.IReadOnlyDictionary<string, System.Uri>? TopReleasesCoverArt {
     public abstract get;
   }
 
