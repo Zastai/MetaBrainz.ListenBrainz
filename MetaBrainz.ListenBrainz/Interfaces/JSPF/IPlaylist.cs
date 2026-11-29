@@ -1,11 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 
+using JetBrains.Annotations;
+
 using MetaBrainz.Common.Json;
 
 namespace MetaBrainz.ListenBrainz.Interfaces.JSPF;
 
 /// <summary>A JSPF playlist (with MusicBrainz extensions).</summary>
+[PublicAPI]
 public interface IPlaylist : IJsonBasedObject {
 
   /// <summary>A comment associated with the playlist.</summary>

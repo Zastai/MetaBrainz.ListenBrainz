@@ -1,8 +1,11 @@
+using JetBrains.Annotations;
+
 using MetaBrainz.Common.Json;
 
 namespace MetaBrainz.ListenBrainz;
 
 /// <summary>The range covered by a set of statistics.</summary>
+[PublicAPI]
 public enum StatisticsRange {
 
   /// <summary>The statistics cover all available data.</summary>

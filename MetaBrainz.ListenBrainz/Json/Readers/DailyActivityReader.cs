@@ -5,6 +5,7 @@ using System.Text.Json;
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
 using MetaBrainz.ListenBrainz.Interfaces;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -55,7 +56,7 @@ internal sealed class DailyActivityReader : ObjectReader<DailyActivity> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }

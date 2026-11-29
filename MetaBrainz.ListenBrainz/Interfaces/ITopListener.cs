@@ -1,8 +1,11 @@
-﻿using MetaBrainz.Common.Json;
+﻿using JetBrains.Annotations;
+
+using MetaBrainz.Common.Json;
 
 namespace MetaBrainz.ListenBrainz.Interfaces;
 
 /// <summary>Information about a top listener.</summary>
+[PublicAPI]
 public interface ITopListener : IJsonBasedObject {
 
   /// <summary>The listen count.</summary>

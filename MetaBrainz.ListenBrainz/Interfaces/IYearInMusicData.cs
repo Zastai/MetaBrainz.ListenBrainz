@@ -1,13 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
 
+using JetBrains.Annotations;
+
 using MetaBrainz.Common.Json;
 using MetaBrainz.ListenBrainz.Interfaces.JSPF;
 
 namespace MetaBrainz.ListenBrainz.Interfaces;
 
 /// <summary>"Year in Music" data.</summary>
-/// <remarks>This data is not currently documented, so the field documentation is provisional.</remarks>
+[PublicAPI]
 public interface IYearInMusicData : IJsonBasedObject {
 
   /// <summary>The total number of (distinct) artists listened to over the course of the year.</summary>

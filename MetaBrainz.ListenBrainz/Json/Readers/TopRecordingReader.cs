@@ -5,6 +5,7 @@ using System.Text.Json;
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
 using MetaBrainz.ListenBrainz.Interfaces;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -67,7 +68,7 @@ internal class TopRecordingReader : ObjectReader<TopRecording> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
@@ -78,8 +79,8 @@ internal class TopRecordingReader : ObjectReader<TopRecording> {
       CoverArtReleaseId = caaRelease,
       Credits = credits,
       Id = mbid,
-      ListenCount = listenCount ?? throw new JsonException("Expected listen count not found or null."),
-      Name = name ?? throw new JsonException("Expected release group name not found or null."),
+      ListenCount = listenCount ?? throw new MissingProperty("listen_count"),
+      Name = name ?? throw new MissingProperty("track_name"),
       ReleaseId = releaseId,
       ReleaseName = releaseName,
       UnhandledProperties = rest,

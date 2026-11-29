@@ -2,6 +2,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects.JSPF;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers.JSPF;
@@ -15,13 +16,16 @@ internal sealed class NamedUriReader : ObjectReader<NamedUri> {
     if (reader.TokenType != JsonTokenType.PropertyName) {
       throw new JsonException("The (single) property is missing.");
     }
-    var name = reader.GetPropertyName();
+    var prop = reader.GetPropertyName();
     reader.Read();
     var uri = reader.GetUri();
     if (reader.TokenType != JsonTokenType.EndObject) {
-      throw new JsonException("Excess contents encountered.");
+      throw new MissingEndOfObject(prop);
     }
-    return new NamedUri { Name = name, Uri = uri, };
+    return new NamedUri {
+      Name = prop,
+      Uri = uri,
+    };
   }
 
 }

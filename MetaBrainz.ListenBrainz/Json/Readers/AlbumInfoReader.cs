@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -38,14 +39,14 @@ internal class AlbumInfoReader : ObjectReader<AlbumInfo> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     return new AlbumInfo {
       Id = mbid,
-      ListenCount = listenCount ?? throw new JsonException("Expected listen count not found or null."),
-      Title = title ?? throw new JsonException("Expected album name not found or null."),
+      ListenCount = listenCount ?? throw new MissingProperty("listen_count"),
+      Title = title ?? throw new MissingProperty("name"),
       UnhandledProperties = rest,
     };
   }

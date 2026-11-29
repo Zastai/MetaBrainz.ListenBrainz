@@ -5,6 +5,7 @@ using System.Text.Json;
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
 using MetaBrainz.ListenBrainz.Interfaces;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -31,12 +32,12 @@ internal sealed class PlayingTrackReader : ObjectReader<PlayingTrack> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     return new PlayingTrack {
-      Info = track ?? throw new JsonException("Required track metadata not found."),
+      Info = track ?? throw new MissingProperty("track_metadata"),
       UnhandledProperties = rest,
     };
   }

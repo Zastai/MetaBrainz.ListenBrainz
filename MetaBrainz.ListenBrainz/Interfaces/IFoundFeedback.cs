@@ -1,10 +1,13 @@
 ﻿using System.Collections.Generic;
 
+using JetBrains.Annotations;
+
 using MetaBrainz.Common.Json;
 
 namespace MetaBrainz.ListenBrainz.Interfaces;
 
 /// <summary>The results of a feedback search.</summary>
+[PublicAPI]
 public interface IFoundFeedback : IJsonBasedObject {
 
   /// <summary>The maximum number of matches returned.</summary>

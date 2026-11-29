@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -34,13 +35,13 @@ internal sealed class RelatedResourceReader : ObjectReader<RelatedResource> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     return new RelatedResource {
-      Location = location ?? throw new MissingField("url"),
-      Type = type ?? throw new MissingField("type"),
+      Location = location ?? throw new MissingProperty("url"),
+      Type = type ?? throw new MissingProperty("type"),
       UnhandledProperties = rest,
     };
   }

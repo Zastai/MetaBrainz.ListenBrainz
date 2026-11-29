@@ -1,12 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
 
+using JetBrains.Annotations;
+
 using MetaBrainz.Common.Json;
 
 namespace MetaBrainz.ListenBrainz.Interfaces.JSPF;
 
 /// <summary>Additional information for a track on a playlist, as defined by MusicBrainz.</summary>
 /// <seealso href="https://musicbrainz.org/doc/jspf#track"/>
+[PublicAPI]
 public interface IMusicBrainzTrack : IJsonBasedObject {
 
   /// <summary>The timestamp for when this track was added to the playlist.</summary>

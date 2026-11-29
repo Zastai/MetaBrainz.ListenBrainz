@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.ListenBrainz.Interfaces;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -86,7 +87,7 @@ internal sealed class ReleaseGroupListenersReader : PayloadReader<ReleaseGroupLi
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
@@ -95,15 +96,15 @@ internal sealed class ReleaseGroupListenersReader : PayloadReader<ReleaseGroupLi
       ArtistName = artistName,
       CoverArtId = caaId,
       CoverArtReleaseId = caaRelease,
-      Id = mbid ?? throw new JsonException("Expected release group MBID not found or null."),
-      LastUpdated = lastUpdated ?? throw new JsonException("Expected last-updated timestamp not found or null."),
-      Name = name ?? throw new JsonException("Expected release group name not found or null."),
+      Id = mbid ?? throw new MissingProperty("release_group_mbid"),
+      LastUpdated = lastUpdated ?? throw new MissingProperty("last_updated"),
+      Name = name ?? throw new MissingProperty("release_group_name"),
       NewestListen = newestListen,
       OldestListen = oldestListen,
-      Range = range ?? throw new JsonException("Expected range not found or null."),
-      TopListeners = topListeners ?? throw new JsonException("Expected list of top listeners not found or null."),
-      TotalListeners = totalListeners ?? throw new JsonException("Expected total listener count not found or null."),
-      TotalListens = totalListens ?? throw new JsonException("Expected total listener count not found or null."),
+      Range = range ?? throw new MissingProperty("range"),
+      TopListeners = topListeners ?? throw new MissingProperty("listeners"),
+      TotalListeners = totalListeners ?? throw new MissingProperty("total_user_count"),
+      TotalListens = totalListens ?? throw new MissingProperty("total_listen_count"),
       UnhandledProperties = rest,
     };
   }

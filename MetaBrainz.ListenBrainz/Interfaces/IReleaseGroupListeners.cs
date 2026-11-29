@@ -1,9 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 
+using JetBrains.Annotations;
+
 namespace MetaBrainz.ListenBrainz.Interfaces;
 
 /// <summary>Information about a release group's top listeners.</summary>
+[PublicAPI]
 public interface IReleaseGroupListeners : IListenerInfo, IStatistics {
 
   /// <summary>The MusicBrainz IDs for the release group's artist(s).</summary>

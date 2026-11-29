@@ -1,8 +1,11 @@
-﻿using MetaBrainz.Common.Json;
+﻿using JetBrains.Annotations;
+
+using MetaBrainz.Common.Json;
 
 namespace MetaBrainz.ListenBrainz.Interfaces;
 
 /// <summary>Information about one of a user's top genres.</summary>
+[PublicAPI]
 public interface ITopGenre : IJsonBasedObject {
 
   /// <summary>The genre.</summary>

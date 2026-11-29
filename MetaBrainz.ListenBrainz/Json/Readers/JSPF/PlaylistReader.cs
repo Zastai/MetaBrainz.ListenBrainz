@@ -5,6 +5,7 @@ using System.Text.Json;
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
 using MetaBrainz.ListenBrainz.Interfaces.JSPF;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects.JSPF;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers.JSPF;
@@ -29,21 +30,21 @@ internal class PlaylistReader : ObjectReader<Playlist> {
         rest[$"playlist-wrapper:{prop}"] = reader.GetOptionalObject(options);
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     if (reader.TokenType != JsonTokenType.PropertyName || reader.GetPropertyName() is not "playlist") {
-      throw new JsonException("Expected playlist envelope not found.");
+      throw new MissingProperty("playlist");
     }
     reader.Read();
     if (reader.TokenType != JsonTokenType.StartObject) {
-      throw new JsonException("Expected start of playlist data not found.");
+      throw new MissingStartOfObject("playlist");
     }
     reader.Read();
     var result = PlaylistReader.ReadPlaylistData(ref reader, options, ref rest);
     if (reader.TokenType != JsonTokenType.EndObject) {
-      throw new JsonException($"Expected end of playlist data not found (current token: {reader.TokenType}).");
+      throw new MissingEndOfObject("playlist");
     }
     reader.Read();
     // skip properties after the 'playlist' envelope (even though we do not expect any)
@@ -55,7 +56,7 @@ internal class PlaylistReader : ObjectReader<Playlist> {
         rest[$"playlist-wrapper:{prop}"] = reader.GetOptionalObject(options);
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
@@ -136,7 +137,7 @@ internal class PlaylistReader : ObjectReader<Playlist> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }

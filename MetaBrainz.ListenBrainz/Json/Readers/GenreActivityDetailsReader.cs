@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -38,20 +39,20 @@ internal sealed class GenreActivityDetailsReader : ObjectReader<GenreActivityDet
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     if (hour is null) {
-      throw new JsonException("Expected hour not found or null.");
+      throw new MissingProperty("hour");
     }
     if (hour is < 0 or > 23) {
       throw new JsonException($"The specified hour ({hour}) is out of range (should be 0-23).");
     }
     return new GenreActivityDetails {
-      Genre = genre ?? throw new JsonException("Expected genre not found or null."),
+      Genre = genre ?? throw new MissingProperty("genre"),
       Hour = hour.Value,
-      ListenCount = listenCount ?? throw new JsonException("Expected listen count not found or null."),
+      ListenCount = listenCount ?? throw new MissingProperty("listen_count"),
       UnhandledProperties = rest,
     };
   }

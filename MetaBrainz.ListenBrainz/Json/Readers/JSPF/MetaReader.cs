@@ -3,6 +3,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects.JSPF;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers.JSPF;
@@ -18,14 +19,17 @@ internal sealed class MetaReader : ObjectReader<Meta> {
     }
     var prop = reader.GetPropertyName();
     if (!Uri.TryCreate(prop, UriKind.Absolute, out var id)) {
-      throw new JsonException($"The link identifier ({prop}) is not a valid URI.");
+      throw new JsonException($"The metadata identifier ({prop}) is not a valid URI.");
     }
     reader.Read();
     var value = reader.GetString() ?? "";
     if (reader.TokenType != JsonTokenType.EndObject) {
-      throw new JsonException("Excess contents encountered.");
+      throw new MissingEndOfObject(prop);
     }
-    return new Meta { Id = id, Value = value, };
+    return new Meta {
+      Id = id,
+      Value = value,
+    };
   }
 
 }

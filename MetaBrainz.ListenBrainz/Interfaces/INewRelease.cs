@@ -1,9 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 
+using JetBrains.Annotations;
+
 namespace MetaBrainz.ListenBrainz.Interfaces;
 
 /// <summary>Information about a new release from a particular year.</summary>
+[PublicAPI]
 public interface INewRelease {
 
   /// <summary>The internal ID for the release in the CoverArt Archive.</summary>

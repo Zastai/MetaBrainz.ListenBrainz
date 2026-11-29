@@ -1,11 +1,14 @@
 ﻿using System.Collections.Generic;
 
+using JetBrains.Annotations;
+
 using MetaBrainz.Common.Json;
 using MetaBrainz.ListenBrainz.Interfaces.JSPF;
 
 namespace MetaBrainz.ListenBrainz.Interfaces;
 
 /// <summary>The results of a playlist search.</summary>
+[PublicAPI]
 public interface IFoundPlaylists : IJsonBasedObject {
 
   /// <summary>The maximum number of matches returned.</summary>

@@ -1,10 +1,13 @@
 ﻿using System;
 
+using JetBrains.Annotations;
+
 using MetaBrainz.Common.Json;
 
 namespace MetaBrainz.ListenBrainz.Interfaces;
 
 /// <summary>Listening statistics for an album.</summary>
+[PublicAPI]
 public interface IAlbumInfo : IJsonBasedObject {
 
   /// <summary>The MusicBrainz ID for the album's release group.</summary>

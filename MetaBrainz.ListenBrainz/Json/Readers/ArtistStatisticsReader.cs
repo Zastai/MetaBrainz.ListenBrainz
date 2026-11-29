@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.ListenBrainz.Interfaces;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -70,7 +71,7 @@ internal sealed class ArtistStatisticsReader : PayloadReader<ArtistStatistics> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
@@ -78,12 +79,12 @@ internal sealed class ArtistStatisticsReader : PayloadReader<ArtistStatistics> {
     return new ArtistStatistics {
       Artists = artists,
       Count = count ?? 0,
-      LastUpdated = lastUpdated ?? throw new JsonException("Expected last-updated timestamp not found or null."),
+      LastUpdated = lastUpdated ?? throw new MissingProperty("last_updated"),
       NewestListen = newestListen,
-      Offset = offset ?? throw new JsonException("Expected offset not found or null."),
+      Offset = offset ?? throw new MissingProperty("offset"),
       OldestListen = oldestListen,
-      Range = range ?? throw new JsonException("Expected range not found or null."),
-      TotalCount = totalCount ?? throw new JsonException("Expected total count not found or null."),
+      Range = range ?? throw new MissingProperty("range"),
+      TotalCount = totalCount ?? throw new MissingProperty("total_artist_count"),
       UnhandledProperties = rest,
       User = user,
     };

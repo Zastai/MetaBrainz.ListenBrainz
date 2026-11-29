@@ -1,10 +1,13 @@
 ﻿using System;
 
+using JetBrains.Annotations;
+
 using MetaBrainz.Common.Json;
 
 namespace MetaBrainz.ListenBrainz.Interfaces;
 
 /// <summary>Information about one of a user's most listened to artists.</summary>
+[PublicAPI]
 public interface ITopArtist : IJsonBasedObject {
 
   /// <summary>The MusicBrainz ID for the artist.</summary>

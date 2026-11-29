@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -34,13 +35,13 @@ internal sealed class LatestImportReader : ObjectReader<LatestImport> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     return new LatestImport {
-      UnixTimestamp = ts ?? throw new JsonException("Expected latest-import timestamp not found or null."),
-      User = user ?? throw new JsonException("Expected user id not found or null."),
+      UnixTimestamp = ts ?? throw new MissingProperty("latest_import"),
+      User = user ?? throw new MissingProperty("musicbrainz_id"),
       UnhandledProperties = rest,
     };
   }

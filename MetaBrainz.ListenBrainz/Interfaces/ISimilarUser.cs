@@ -1,8 +1,11 @@
-﻿using MetaBrainz.Common.Json;
+﻿using JetBrains.Annotations;
+
+using MetaBrainz.Common.Json;
 
 namespace MetaBrainz.ListenBrainz.Interfaces;
 
 /// <summary>Information about similar users.</summary>
+[PublicAPI]
 public interface ISimilarUser : IJsonBasedObject {
 
   /// <summary>The name of the user.</summary>

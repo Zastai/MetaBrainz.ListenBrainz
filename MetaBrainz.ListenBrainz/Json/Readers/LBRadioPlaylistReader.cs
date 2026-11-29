@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.ListenBrainz.Interfaces.JSPF;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Json.Readers.JSPF;
 using MetaBrainz.ListenBrainz.Objects;
 
@@ -35,13 +36,13 @@ internal sealed class LBRadioPlaylistReader : PayloadReader<LBRadioPlaylist> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     return new LBRadioPlaylist {
-      Feedback = feedback ?? throw new MissingField("feedback"),
-      Playlist = playlist ?? throw new MissingField("jspf"),
+      Feedback = feedback ?? throw new MissingProperty("feedback"),
+      Playlist = playlist ?? throw new MissingProperty("jspf"),
       UnhandledProperties = rest,
     };
   }

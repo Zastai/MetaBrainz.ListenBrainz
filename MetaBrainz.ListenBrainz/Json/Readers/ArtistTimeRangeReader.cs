@@ -5,6 +5,7 @@ using System.Text.Json;
 
 using MetaBrainz.Common.Json;
 using MetaBrainz.Common.Json.Converters;
+using MetaBrainz.ListenBrainz.Json.Readers.Exceptions;
 using MetaBrainz.ListenBrainz.Objects;
 
 namespace MetaBrainz.ListenBrainz.Json.Readers;
@@ -50,15 +51,15 @@ internal class ArtistTimeRangeReader : ObjectReader<ArtistTimeRange> {
         }
       }
       catch (Exception e) {
-        throw new JsonException($"Failed to deserialize the '{prop}' property.", e);
+        throw new FailedProperty(prop, e);
       }
       reader.Read();
     }
     return new ArtistTimeRange {
       Id = mbid,
-      ListenCount = listenCount ?? throw new JsonException("Expected listen count not found or null."),
-      Name = name ?? throw new JsonException("Expected artist name not found or null."),
-      TimeUnit = timeUnit ?? throw new JsonException("Expected time unit not found or null."),
+      ListenCount = listenCount ?? throw new MissingProperty("listen_count"),
+      Name = name ?? throw new MissingProperty("artist_name"),
+      TimeUnit = timeUnit ?? throw new MissingProperty("time_unit"),
       UnhandledProperties = rest,
     };
   }
