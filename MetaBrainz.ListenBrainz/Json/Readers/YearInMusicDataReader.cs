@@ -144,7 +144,8 @@ internal sealed class YearInMusicDataReader : ObjectReader<YearInMusicData> {
             releaseGroupCount = reader.GetInt32();
             break;
           case "yim_artist_map":
-            // this is identical to artist_map, and typically huge, so just skip it
+            // LB-1827: this should no longer be present (it was essentially a copy of artist_map), but it's harmless to just keep
+            //          skipping it for now, plus it avoids stray ones being deserialized and stored in the unhandled properties.
             reader.Skip();
             break;
           default:

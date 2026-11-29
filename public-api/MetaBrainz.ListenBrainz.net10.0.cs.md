@@ -1662,6 +1662,10 @@ public interface IYearInMusic : MetaBrainz.Common.Json.IJsonBasedObject {
     public abstract get;
   }
 
+  short Year {
+    public abstract get;
+  }
+
 }
 ```
 

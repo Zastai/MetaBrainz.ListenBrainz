@@ -15,6 +15,7 @@ internal class YearInMusicReader : PayloadReader<YearInMusic> {
   protected override YearInMusic ReadPayload(ref Utf8JsonReader reader, JsonSerializerOptions options) {
     IYearInMusicData? data = null;
     string? user = null;
+    short? year = null;
     Dictionary<string, object?>? rest = null;
     while (reader.TokenType == JsonTokenType.PropertyName) {
       var prop = reader.GetPropertyName();
@@ -26,6 +27,9 @@ internal class YearInMusicReader : PayloadReader<YearInMusic> {
             break;
           case "user_name":
             user = reader.GetString();
+            break;
+          case "year":
+            year = reader.GetInt16();
             break;
           default:
             rest ??= [ ];
@@ -41,6 +45,7 @@ internal class YearInMusicReader : PayloadReader<YearInMusic> {
     return new YearInMusic {
       Data = data ?? throw new MissingField("data"),
       User = user ?? throw new MissingField("user_name"),
+      Year = year ?? throw new MissingField("year"),
       UnhandledProperties = rest,
     };
   }
