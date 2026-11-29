@@ -1,11 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 
+using JetBrains.Annotations;
+
 using MetaBrainz.Common.Json;
 
 namespace MetaBrainz.ListenBrainz.Interfaces;
 
 /// <summary>Information about one of a user's most listened to recordings (tracks).</summary>
+[PublicAPI]
 public interface ITopRecording : IJsonBasedObject {
 
   /// <summary>The MusicBrainz IDs for the recording's credited artist(s).</summary>

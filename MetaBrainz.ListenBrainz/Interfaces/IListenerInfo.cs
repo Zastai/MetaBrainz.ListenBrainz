@@ -1,8 +1,11 @@
 ﻿using System.Collections.Generic;
 
+using JetBrains.Annotations;
+
 namespace MetaBrainz.ListenBrainz.Interfaces;
 
 /// <summary>Information about the listeners for an item.</summary>
+[PublicAPI]
 public interface IListenerInfo {
 
   /// <summary>The top listeners for this item.</summary>

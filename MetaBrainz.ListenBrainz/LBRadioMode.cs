@@ -1,7 +1,10 @@
-﻿namespace MetaBrainz.ListenBrainz;
+﻿using JetBrains.Annotations;
+
+namespace MetaBrainz.ListenBrainz;
 
 /// <summary>Modes that can be used for generating LB Radio playlists.</summary>
 /// <seealso href="https://troi.readthedocs.io/en/latest/lb_radio.html#modes">Official Documentation</seealso>
+[PublicAPI]
 public enum LBRadioMode {
 
   /// <summary>Easy mode picks recordings based on their own information.</summary>

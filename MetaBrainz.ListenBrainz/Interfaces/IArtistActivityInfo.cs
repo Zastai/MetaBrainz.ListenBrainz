@@ -1,11 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 
+using JetBrains.Annotations;
+
 using MetaBrainz.Common.Json;
 
 namespace MetaBrainz.ListenBrainz.Interfaces;
 
 /// <summary>Listening statistics for a single artist.</summary>
+[PublicAPI]
 public interface IArtistActivityInfo : IJsonBasedObject {
 
   /// <summary>Listening statistics for the artist's albums.</summary>

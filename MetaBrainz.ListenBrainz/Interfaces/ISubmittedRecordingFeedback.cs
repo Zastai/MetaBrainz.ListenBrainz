@@ -1,8 +1,11 @@
 ﻿using System;
 
+using JetBrains.Annotations;
+
 namespace MetaBrainz.ListenBrainz.Interfaces;
 
 /// <summary>Feedback to submit for a recording.</summary>
+[PublicAPI]
 public interface ISubmittedRecordingFeedback {
 
   /// <summary>The MusicBrainz ID identifying the recording for which feedback is being provided.</summary>

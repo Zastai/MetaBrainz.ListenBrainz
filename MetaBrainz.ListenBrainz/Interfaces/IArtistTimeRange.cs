@@ -1,8 +1,11 @@
 ﻿using System;
 
+using JetBrains.Annotations;
+
 namespace MetaBrainz.ListenBrainz.Interfaces;
 
 /// <summary>Artist listening information over a given period of time.</summary>
+[PublicAPI]
 public interface IArtistTimeRange {
 
   /// <summary>The MusicBrainz ID for the artist.</summary>

@@ -1,11 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 
+using JetBrains.Annotations;
+
 using MetaBrainz.Common.Json;
 
 namespace MetaBrainz.ListenBrainz.Interfaces.JSPF;
 
 /// <summary>Information about a track in a JSPF playlist (with MusicBrainz extensions).</summary>
+[PublicAPI]
 public interface ITrack : IJsonBasedObject {
 
   /// <summary>The name of the collection from which the track was taken.</summary>

@@ -1,10 +1,13 @@
 ﻿using System;
 
+using JetBrains.Annotations;
+
 using MetaBrainz.Common.Json;
 
 namespace MetaBrainz.ListenBrainz.Interfaces;
 
 /// <summary>Feedback given to a recording.</summary>
+[PublicAPI]
 public interface IRecordingFeedback : IJsonBasedObject {
 
   /// <summary>The timestamp for the creation of this feedback.</summary>

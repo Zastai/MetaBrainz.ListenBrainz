@@ -1,8 +1,11 @@
 ﻿using System;
 
+using JetBrains.Annotations;
+
 namespace MetaBrainz.ListenBrainz.Interfaces.JSPF;
 
 /// <summary>A metadata item.</summary>
+[PublicAPI]
 public interface IMeta {
 
   /// <summary>The URI identifying the metadata.</summary>

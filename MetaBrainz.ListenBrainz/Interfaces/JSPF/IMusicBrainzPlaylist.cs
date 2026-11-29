@@ -1,10 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 
+using JetBrains.Annotations;
+
 namespace MetaBrainz.ListenBrainz.Interfaces.JSPF;
 
 /// <summary>Additional information for a playlist, as defined by MusicBrainz.</summary>
 /// <seealso href="https://musicbrainz.org/doc/jspf#playlist"/>
+[PublicAPI]
 public interface IMusicBrainzPlaylist {
 
   /// <summary>
