@@ -235,7 +235,7 @@ public sealed partial class ListenBrainz {
   #region Internal Helpers
 
   private Task<IFetchedListens> PerformGetListensAsync(string user, long? after, long? before, int? count = null,
-                                                       int? timeRange = null, CancellationToken cancellationToken = default) {
+                                                       CancellationToken cancellationToken = default) {
     var options = new Dictionary<string, string>(4);
     if (count is not null) {
       options.Add("count", count.Value.ToString(CultureInfo.InvariantCulture));
@@ -245,9 +245,6 @@ public sealed partial class ListenBrainz {
     }
     if (after is not null) {
       options.Add("min_ts", after.Value.ToString(CultureInfo.InvariantCulture));
-    }
-    if (timeRange is not null) {
-      options.Add("time_range", timeRange.Value.ToString(CultureInfo.InvariantCulture));
     }
     return this.GetAsync<IFetchedListens, FetchedListens>($"user/{user}/listens", options, cancellationToken);
   }
@@ -262,17 +259,12 @@ public sealed partial class ListenBrainz {
   /// The (maximum) number of listens to return; must be no greater than <see cref="MaxItemsPerGet"/>.<br/>
   /// If not specified, this will return up to <see cref="DefaultItemsPerGet"/> listens.
   /// </param>
-  /// <param name="timeRange">
-  /// The time range to search, in sets of 5 days; must be no greater than <see cref="MaxTimeRange"/>.<br/>
-  /// If not specified, <see cref="DefaultTimeRange"/> will be used as time range.
-  /// </param>
   /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
   /// <returns>The requested listens, in descending timestamp order.</returns>
   /// <exception cref="HttpRequestException">When there was a problem sending the web service request.</exception>
   /// <exception cref="HttpError">When the web service sends a response indicating an error.</exception>
-  public Task<IFetchedListens> GetListensAsync(string user, int? count = null, int? timeRange = null,
-                                               CancellationToken cancellationToken = default)
-    => this.PerformGetListensAsync(user, null, null, count, timeRange, cancellationToken);
+  public Task<IFetchedListens> GetListensAsync(string user, int? count = null, CancellationToken cancellationToken = default)
+    => this.PerformGetListensAsync(user, null, null, count, cancellationToken);
 
   #endregion
 
@@ -289,17 +281,13 @@ public sealed partial class ListenBrainz {
   /// The (maximum) number of listens to return; must be no greater than <see cref="MaxItemsPerGet"/>.<br/>
   /// If not specified, this will return up to <see cref="DefaultItemsPerGet"/> listens.
   /// </param>
-  /// <param name="timeRange">
-  /// The time range to search, in sets of 5 days; must be no greater than <see cref="MaxTimeRange"/>.<br/>
-  /// If not specified, <see cref="DefaultTimeRange"/> will be used as time range.
-  /// </param>
   /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
   /// <returns>The requested listens, in descending timestamp order.</returns>
   /// <exception cref="HttpRequestException">When there was a problem sending the web service request.</exception>
   /// <exception cref="HttpError">When the web service sends a response indicating an error.</exception>
-  public Task<IFetchedListens> GetListensAfterAsync(string user, long after, int? count = null, int? timeRange = null,
+  public Task<IFetchedListens> GetListensAfterAsync(string user, long after, int? count = null,
                                                     CancellationToken cancellationToken = default)
-    => this.PerformGetListensAsync(user, after, null, count, timeRange, cancellationToken);
+    => this.PerformGetListensAsync(user, after, null, count, cancellationToken);
 
   /// <summary>Gets the most recent listens for a user, starting from a particular timestamp.</summary>
   /// <param name="user">The MusicBrainz ID of the user whose data is needed.</param>
@@ -311,17 +299,13 @@ public sealed partial class ListenBrainz {
   /// The (maximum) number of listens to return; must be no greater than <see cref="MaxItemsPerGet"/>.<br/>
   /// If not specified, this will return up to <see cref="DefaultItemsPerGet"/> listens.
   /// </param>
-  /// <param name="timeRange">
-  /// The time range to search, in sets of 5 days; must be no greater than <see cref="MaxTimeRange"/>.<br/>
-  /// If not specified, <see cref="DefaultTimeRange"/> will be used as time range.
-  /// </param>
   /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
   /// <returns>The requested listens, in descending timestamp order.</returns>
   /// <exception cref="HttpRequestException">When there was a problem sending the web service request.</exception>
   /// <exception cref="HttpError">When the web service sends a response indicating an error.</exception>
   public Task<IFetchedListens> GetListensAfterAsync(string user, DateTimeOffset after, int? count = null,
-                                                    int? timeRange = null, CancellationToken cancellationToken = default)
-    => this.PerformGetListensAsync(user, after.ToUnixTimeSeconds(), null, count, timeRange, cancellationToken);
+                                                    CancellationToken cancellationToken = default)
+    => this.PerformGetListensAsync(user, after.ToUnixTimeSeconds(), null, count, cancellationToken);
 
   #endregion
 
@@ -338,17 +322,13 @@ public sealed partial class ListenBrainz {
   /// The (maximum) number of listens to return; must be no greater than <see cref="MaxItemsPerGet"/>.<br/>
   /// If not specified, this will return up to <see cref="DefaultItemsPerGet"/> listens.
   /// </param>
-  /// <param name="timeRange">
-  /// The time range to search, in sets of 5 days; must be no greater than <see cref="MaxTimeRange"/>.<br/>
-  /// If not specified, <see cref="DefaultTimeRange"/> will be used as time range.
-  /// </param>
   /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
   /// <returns>The requested listens, in descending timestamp order.</returns>
   /// <exception cref="HttpRequestException">When there was a problem sending the web service request.</exception>
   /// <exception cref="HttpError">When the web service sends a response indicating an error.</exception>
-  public Task<IFetchedListens> GetListensBeforeAsync(string user, long before, int? count = null, int? timeRange = null,
+  public Task<IFetchedListens> GetListensBeforeAsync(string user, long before, int? count = null,
                                                      CancellationToken cancellationToken = default)
-    => this.PerformGetListensAsync(user, null, before, count, timeRange, cancellationToken);
+    => this.PerformGetListensAsync(user, null, before, count, cancellationToken);
 
   /// <summary>Gets historical listens for a user, starting from a particular timestamp.</summary>
   /// <param name="user">The MusicBrainz ID of the user whose data is needed.</param>
@@ -360,17 +340,13 @@ public sealed partial class ListenBrainz {
   /// The (maximum) number of listens to return; must be no greater than <see cref="MaxItemsPerGet"/>.<br/>
   /// If not specified, this will return up to <see cref="DefaultItemsPerGet"/> listens.
   /// </param>
-  /// <param name="timeRange">
-  /// The time range to search, in sets of 5 days; must be no greater than <see cref="MaxTimeRange"/>.<br/>
-  /// If not specified, <see cref="DefaultTimeRange"/> will be used as time range.
-  /// </param>
   /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
   /// <returns>The requested listens, in descending timestamp order.</returns>
   /// <exception cref="HttpRequestException">When there was a problem sending the web service request.</exception>
   /// <exception cref="HttpError">When the web service sends a response indicating an error.</exception>
   public Task<IFetchedListens> GetListensBeforeAsync(string user, DateTimeOffset before, int? count = null,
-                                                     int? timeRange = null, CancellationToken cancellationToken = default)
-    => this.PerformGetListensAsync(user, null, before.ToUnixTimeSeconds(), count, timeRange, cancellationToken);
+                                                     CancellationToken cancellationToken = default)
+    => this.PerformGetListensAsync(user, null, before.ToUnixTimeSeconds(), count, cancellationToken);
 
   #endregion
 
@@ -396,9 +372,12 @@ public sealed partial class ListenBrainz {
   /// <returns>The requested listens, in descending timestamp order.</returns>
   /// <exception cref="HttpRequestException">When there was a problem sending the web service request.</exception>
   /// <exception cref="HttpError">When the web service sends a response indicating an error.</exception>
+  /// <remarks>
+  /// The API documentation says that passing both a start and end timestamp is not allowed, so this may stop working at some point.
+  /// </remarks>
   public Task<IFetchedListens> GetListensBetweenAsync(string user, long after, long before, int? count = null,
                                                       CancellationToken cancellationToken = default)
-    => this.PerformGetListensAsync(user, after, before, count, null, cancellationToken);
+    => this.PerformGetListensAsync(user, after, before, count, cancellationToken);
 
   /// <summary>Gets the listens for a user in a specific timespan.</summary>
   /// <param name="user">The MusicBrainz ID of the user whose data is needed.</param>
@@ -418,9 +397,12 @@ public sealed partial class ListenBrainz {
   /// <returns>The requested listens, in descending timestamp order.</returns>
   /// <exception cref="HttpRequestException">When there was a problem sending the web service request.</exception>
   /// <exception cref="HttpError">When the web service sends a response indicating an error.</exception>
+  /// <remarks>
+  /// The API documentation says that passing both a start and end timestamp is not allowed, so this may stop working at some point.
+  /// </remarks>
   public Task<IFetchedListens> GetListensBetweenAsync(string user, DateTimeOffset after, DateTimeOffset before, int? count = null,
                                                       CancellationToken cancellationToken = default)
-    => this.PerformGetListensAsync(user, after.ToUnixTimeSeconds(), before.ToUnixTimeSeconds(), count, null, cancellationToken);
+    => this.PerformGetListensAsync(user, after.ToUnixTimeSeconds(), before.ToUnixTimeSeconds(), count, cancellationToken);
 
   #endregion
 

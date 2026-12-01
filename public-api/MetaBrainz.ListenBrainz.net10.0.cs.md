@@ -28,8 +28,6 @@ public sealed class ListenBrainz : System.IDisposable {
 
   public const int DefaultItemsPerGet = 25;
 
-  public const int DefaultTimeRange = 3;
-
   public const int EarliestListen = 1033430400;
 
   public const int MaxDuration = 2073600;
@@ -47,8 +45,6 @@ public sealed class ListenBrainz : System.IDisposable {
   public const int MaxTagSize = 64;
 
   public const int MaxTagsPerListen = 50;
-
-  public const int MaxTimeRange = 73;
 
   public static readonly System.Diagnostics.TraceSource TraceSource;
 
@@ -144,7 +140,7 @@ public sealed class ListenBrainz : System.IDisposable {
 
   public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IFoundPlaylists> FindPlaylistsAsync(string query, int? count = default, int? offset = default, System.Threading.CancellationToken cancellationToken = default);
 
-  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IFoundPlaylists> FindPlaylistsByNameAsync(string user, string name, int? count = default, int? offset = default, System.Threading.CancellationToken cancellationToken = default);
+  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IFoundPlaylists> FindPlaylistsAsync(string user, string query, int? count = default, int? offset = default, bool includeGlobal = false, System.Threading.CancellationToken cancellationToken = default);
 
   public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IArtistActivity?> GetArtistActivityAsync(StatisticsRange? range = default, System.Threading.CancellationToken cancellationToken = default);
 
@@ -186,15 +182,15 @@ public sealed class ListenBrainz : System.IDisposable {
 
   public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IListeningActivity?> GetListeningActivityAsync(string user, StatisticsRange? range = default, System.Threading.CancellationToken cancellationToken = default);
 
-  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IFetchedListens> GetListensAfterAsync(string user, System.DateTimeOffset after, int? count = default, int? timeRange = default, System.Threading.CancellationToken cancellationToken = default);
+  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IFetchedListens> GetListensAfterAsync(string user, System.DateTimeOffset after, int? count = default, System.Threading.CancellationToken cancellationToken = default);
 
-  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IFetchedListens> GetListensAfterAsync(string user, long after, int? count = default, int? timeRange = default, System.Threading.CancellationToken cancellationToken = default);
+  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IFetchedListens> GetListensAfterAsync(string user, long after, int? count = default, System.Threading.CancellationToken cancellationToken = default);
 
-  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IFetchedListens> GetListensAsync(string user, int? count = default, int? timeRange = default, System.Threading.CancellationToken cancellationToken = default);
+  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IFetchedListens> GetListensAsync(string user, int? count = default, System.Threading.CancellationToken cancellationToken = default);
 
-  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IFetchedListens> GetListensBeforeAsync(string user, System.DateTimeOffset before, int? count = default, int? timeRange = default, System.Threading.CancellationToken cancellationToken = default);
+  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IFetchedListens> GetListensBeforeAsync(string user, System.DateTimeOffset before, int? count = default, System.Threading.CancellationToken cancellationToken = default);
 
-  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IFetchedListens> GetListensBeforeAsync(string user, long before, int? count = default, int? timeRange = default, System.Threading.CancellationToken cancellationToken = default);
+  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IFetchedListens> GetListensBeforeAsync(string user, long before, int? count = default, System.Threading.CancellationToken cancellationToken = default);
 
   public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IFetchedListens> GetListensBetweenAsync(string user, System.DateTimeOffset after, System.DateTimeOffset before, int? count = default, System.Threading.CancellationToken cancellationToken = default);
 
