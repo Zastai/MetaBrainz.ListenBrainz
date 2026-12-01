@@ -38,8 +38,7 @@ internal sealed class ArtistEvolutionActivityReader : PayloadReader<ArtistEvolut
             lastUpdated = DateTimeOffset.FromUnixTimeSeconds(reader.GetInt64());
             break;
           case "range":
-          case "stats_range":
-            range = EnumHelper.ParseStatisticsRange(reader.GetString());
+            range = StatisticsRange.ParseText(reader.GetString());
             if (range == StatisticsRange.Unknown) {
               goto default; // also register it as an unhandled property
             }
