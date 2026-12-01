@@ -37,7 +37,7 @@ internal class ArtistActivityReader : PayloadReader<ArtistActivity> {
             lastUpdated = DateTimeOffset.FromUnixTimeSeconds(reader.GetInt64());
             break;
           case "range":
-            range = EnumHelper.ParseStatisticsRange(reader.GetString());
+            range = StatisticsRange.ParseText(reader.GetString());
             if (range == StatisticsRange.Unknown) {
               goto default; // also register it as an unhandled property
             }
