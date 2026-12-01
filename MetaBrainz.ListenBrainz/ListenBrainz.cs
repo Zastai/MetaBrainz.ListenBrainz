@@ -21,9 +21,6 @@ public sealed partial class ListenBrainz : IDisposable {
   /// <summary>The default number of items returned in a single GET request.</summary>
   public const int DefaultItemsPerGet = 25;
 
-  /// <summary>The default time range for a request for listen data, in sets of 5 days.</summary>
-  public const int DefaultTimeRange = 3;
-
   /// <summary>The minimum acceptable value for <see cref="IListen.ListenedAt"/> (October 1st, 2002).</summary>
   public const int EarliestListen = 1033430400;
 
@@ -38,7 +35,7 @@ public sealed partial class ListenBrainz : IDisposable {
   public const int MaxListenPayloadSize = ListenBrainz.MaxListenSize * ListenBrainz.MaxListensPerRequest;
 
   /// <summary>Maximum overall listen size in bytes, to prevent egregious spamming.</summary>
-  public const int MaxListenSize = 10240;
+  public const int MaxListenSize = 10 * 1024;
 
   /// <summary>The maximum number of listens in a request.</summary>
   public const int MaxListensPerRequest = 1000;
@@ -51,9 +48,6 @@ public sealed partial class ListenBrainz : IDisposable {
 
   /// <summary>The maximum length of a tag.</summary>
   public const int MaxTagSize = 64;
-
-  /// <summary>The maximum time range for a request for listen data, in sets of 5 days.</summary>
-  public const int MaxTimeRange = 73;
 
   /// <summary>The URL included in the user agent for requests as part of this library's information.</summary>
   public const string UserAgentUrl = "https://github.com/Zastai/MetaBrainz.ListenBrainz";
