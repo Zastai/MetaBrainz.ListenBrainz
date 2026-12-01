@@ -18,6 +18,9 @@ public sealed partial class ListenBrainz : IDisposable {
 
   #region Constants
 
+  /// <summary>Default number of days after which a pinned recording expires (gets unpinned).</summary>
+  public const int DaysUntilUnpin = 7;
+
   /// <summary>The default number of items returned in a single GET request.</summary>
   public const int DefaultItemsPerGet = 25;
 
@@ -28,7 +31,7 @@ public sealed partial class ListenBrainz : IDisposable {
   public const int MaxDuration = 24 * 24 * 60 * 60;
 
   /// <summary>The maximum number of items returned in a single GET request.</summary>
-  public const int MaxItemsPerGet = 100;
+  public const int MaxItemsPerGet = 1000;
 
   /// <summary>The maximum size of a payload in bytes.</summary>
   /// <remarks>This corresponds to <see cref="MaxListenSize"/> multiplied by <see cref="MaxListensPerRequest"/>.</remarks>
@@ -45,9 +48,6 @@ public sealed partial class ListenBrainz : IDisposable {
 
   /// <summary>The maximum number of tags per listen.</summary>
   public const int MaxTagsPerListen = 50;
-
-  /// <summary>The maximum length of a tag.</summary>
-  public const int MaxTagSize = 64;
 
   /// <summary>The URL included in the user agent for requests as part of this library's information.</summary>
   public const string UserAgentUrl = "https://github.com/Zastai/MetaBrainz.ListenBrainz";
