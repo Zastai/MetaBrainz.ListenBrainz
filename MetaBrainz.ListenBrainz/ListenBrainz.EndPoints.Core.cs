@@ -541,9 +541,9 @@ public sealed partial class ListenBrainz {
 
   #region /1/user/xxx/playlists/search
 
-  /// <summary>Finds playlists for a specific user by name.</summary>
+  /// <summary>Searches for playlists associated with a specific user by name or description (using fuzzy matching).</summary>
   /// <param name="user">The MusicBrainz ID of the user.</param>
-  /// <param name="name">The playlist name.</param>
+  /// <param name="query">The query string. Must be at least 3 characters in length.</param>
   /// <param name="count">
   /// The (maximum) number of results to return. If not specified (or <see langword="null"/>), up to
   /// <seealso cref="DefaultItemsPerGet"/> will be returned. Values over <see cref="MaxItemsPerGet"/> will be treated as if they
@@ -553,16 +553,19 @@ public sealed partial class ListenBrainz {
   /// The offset (from the start of the results) of the matching playlists to return. If this is equal to or higher than the total
   /// number of matches, no results will be returned.
   /// </param>
+  /// <param name="includeGlobal">
+  /// Indicates whether all public playlists globally should be included in the search, in addition to the user’s associated
+  /// playlists.
+  /// </param>
   /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
   /// <returns>The playlists that were found (if any). These will only contain the playlist information, not their tracks.</returns>
   /// <exception cref="HttpRequestException">When there was a problem sending the web service request.</exception>
   /// <exception cref="HttpError">When the web service sends a response indicating an error.</exception>
-  public Task<IFoundPlaylists> FindPlaylistsByNameAsync(string user, string name, int? count = null, int? offset = null,
-                                                        CancellationToken cancellationToken = default) {
-    // LB-1837: The documentation says the parameter is `name`, but it actually responds to `query` instead. So pass both.
+  public Task<IFoundPlaylists> FindPlaylistsAsync(string user, string query, int? count = null, int? offset = null,
+                                                  bool includeGlobal = false, CancellationToken cancellationToken = default) {
     var options = ListenBrainz.OptionsForPageableResource(4, count, offset);
-    options["name"] = name;
-    options["query"] = name;
+    options.Add("query", query);
+    options.Add("include_global", includeGlobal ? "true" : "false");
     return this.GetAsync<IFoundPlaylists, FoundPlaylists>($"user/{user}/playlists/search", options, cancellationToken);
   }
 
