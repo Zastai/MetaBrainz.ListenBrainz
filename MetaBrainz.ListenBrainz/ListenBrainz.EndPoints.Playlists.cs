@@ -28,7 +28,7 @@ public sealed partial class ListenBrainz {
 
   #region /1/playlist/search
 
-  /// <summary>Searches for playlists by name or description.</summary>
+  /// <summary>Searches for playlists by name or description (using fuzzy matching).</summary>
   /// <param name="query">The query string. Must be at least 3 characters in length.</param>
   /// <param name="count">
   /// The (maximum) number of results to return. If not specified (or <see langword="null"/>), up to
