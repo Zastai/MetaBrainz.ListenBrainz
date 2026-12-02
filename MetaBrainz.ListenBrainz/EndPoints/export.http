@@ -1,0 +1,29 @@
+### List Exports
+GET https://api.listenbrainz.org/1/export/list
+Authorization: Token {{lb-user-token}}
+
+### Check the Status of an Export
+GET https://api.listenbrainz.org/1/export/7716
+Authorization: Token {{lb-user-token}}
+
+### Request a Full Export
+POST https://api.listenbrainz.org/1/export
+Authorization: Token {{lb-user-token}}
+
+### Request a Partial Export
+POST https://api.listenbrainz.org/1/export
+Authorization: Token {{lb-user-token}}
+Content-Type: application/json
+
+{
+  "start_time": 1609891200,
+  "end_time": 1609977600
+}
+
+### Download a Completed Export
+GET https://api.listenbrainz.org/1/export/7716/download
+Authorization: Token {{lb-user-token}}
+
+### Cancel/Delete an Export
+POST https://api.listenbrainz.org/1/export/7716/delete
+Authorization: Token {{lb-user-token}}
