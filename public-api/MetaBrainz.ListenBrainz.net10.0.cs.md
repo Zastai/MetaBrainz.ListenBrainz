@@ -256,6 +256,8 @@ public sealed class ListenBrainz : System.IDisposable {
 
   public System.Threading.Tasks.Task ImportListensAsync(System.Threading.CancellationToken cancellationToken, params MetaBrainz.ListenBrainz.Interfaces.ISubmittedListen[] listens);
 
+  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IExportInfo[]> ListUserHistoryExportsAsync(System.Threading.CancellationToken cancellationToken = default);
+
   public System.Threading.Tasks.Task SetLatestImportAsync(string user, System.DateTimeOffset timestamp, System.Threading.CancellationToken cancellationToken = default);
 
   public System.Threading.Tasks.Task SetLatestImportAsync(string user, long timestamp, System.Threading.CancellationToken cancellationToken = default);
