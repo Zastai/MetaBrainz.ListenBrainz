@@ -9,6 +9,30 @@
 
 ## Namespace: MetaBrainz.ListenBrainz
 
+### Type: ExportStatus
+
+```cs
+public enum ExportStatus {
+
+  Completed = 0,
+  Running = 1,
+  Unknown = 3,
+  Waiting = 2,
+
+}
+```
+
+### Type: ExportType
+
+```cs
+public enum ExportType {
+
+  Unknown = 1,
+  UserHistory = 0,
+
+}
+```
+
 ### Type: LBRadioMode
 
 ```cs
@@ -662,6 +686,50 @@ public interface IDailyActivity : MetaBrainz.Common.Json.IJsonBasedObject {
 public interface IEraActivity : IStatistics, MetaBrainz.Common.Json.IJsonBasedObject {
 
   System.Collections.Generic.IReadOnlyList<IYearlyActivity>? Activity {
+    public abstract get;
+  }
+
+}
+```
+
+### Type: IExportInfo
+
+```cs
+public interface IExportInfo {
+
+  System.DateTimeOffset? AvailableUntil {
+    public abstract get;
+  }
+
+  System.DateTimeOffset? Created {
+    public abstract get;
+  }
+
+  string? FileName {
+    public abstract get;
+  }
+
+  int Id {
+    public abstract get;
+  }
+
+  string Progress {
+    public abstract get;
+  }
+
+  System.DateTimeOffset? RangeEnd {
+    public abstract get;
+  }
+
+  System.DateTimeOffset? RangeStart {
+    public abstract get;
+  }
+
+  MetaBrainz.ListenBrainz.ExportStatus Status {
+    public abstract get;
+  }
+
+  MetaBrainz.ListenBrainz.ExportType Type {
     public abstract get;
   }
 

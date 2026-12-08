@@ -18,6 +18,7 @@ internal static class Converters {
       yield return ArtistStatisticsReader.Instance;
       yield return EraActivityReader.Instance;
       yield return ErrorInfoReader.Instance;
+      yield return ExportInfoReader.Instance;
       yield return FetchedListensReader.Instance;
       yield return FoundFeedbackReader.Instance;
       yield return FoundPlaylistsReader.Instance;
