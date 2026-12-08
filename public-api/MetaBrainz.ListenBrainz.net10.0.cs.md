@@ -158,6 +158,8 @@ public sealed class ListenBrainz : System.IDisposable {
 
   public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.ILBRadioPlaylist> CreateLBRadioPlaylistAsync(string prompt, LBRadioMode mode, System.Threading.CancellationToken cancellationToken = default);
 
+  public System.Threading.Tasks.Task DeleteUserHistoryExportAsync(int id, System.Threading.CancellationToken cancellationToken = default);
+
   public sealed override void Dispose();
 
   protected override void Finalize();
@@ -243,6 +245,8 @@ public sealed class ListenBrainz : System.IDisposable {
   public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IReleaseStatistics?> GetReleaseStatisticsAsync(int? count = default, int? offset = default, StatisticsRange? range = default, System.Threading.CancellationToken cancellationToken = default);
 
   public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IReleaseStatistics?> GetReleaseStatisticsAsync(string user, int? count = default, int? offset = default, StatisticsRange? range = default, System.Threading.CancellationToken cancellationToken = default);
+
+  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IExportInfo> GetUserHistoryExportAsync(int id, System.Threading.CancellationToken cancellationToken = default);
 
   public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IYearInMusic?> GetYearInMusicAsync(string user, System.Threading.CancellationToken cancellationToken = default);
 
