@@ -162,6 +162,10 @@ public sealed class ListenBrainz : System.IDisposable {
 
   public sealed override void Dispose();
 
+  public System.Threading.Tasks.Task<System.IO.Stream> DownloadUserHistoryExportAsync(int id, System.Threading.CancellationToken cancellationToken = default);
+
+  public System.Threading.Tasks.Task DownloadUserHistoryExportAsync(int id, string folder, string? file = null, bool overwrite = false, System.Threading.CancellationToken cancellationToken = default);
+
   protected override void Finalize();
 
   public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IFoundPlaylists> FindPlaylistsAsync(string query, int? count = default, int? offset = default, System.Threading.CancellationToken cancellationToken = default);

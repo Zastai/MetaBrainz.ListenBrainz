@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -43,6 +45,51 @@ public sealed partial class ListenBrainz {
     // This returns '{ "success": true }' - should that be validated? Or should this be changed to return a bool?
     return this.PostAsync($"export/{id}/delete", "", null, cancellationToken);
   }
+
+  #endregion
+
+  #region /1/export/{id}/download
+
+  /// <summary>Downloads a specific user history export.</summary>
+  /// <param name="id">The ID of the user history export to download.</param>
+  /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
+  /// <returns>A stream with the export data file's contents.</returns>
+  /// <exception cref="HttpError">
+  /// When the web service sends a response indicating an error. Error code 404 is returned when the specified ID does not exist,
+  /// belongs to a user other than the one whose token is set in <see cref="UserToken"/>, has not yet completed processing, or has
+  /// had its data file deleted from the server.
+  /// </exception>
+  /// <exception cref="HttpRequestException">When there was a problem sending the web service request.</exception>
+  public Task<Stream> DownloadUserHistoryExportAsync(int id, CancellationToken cancellationToken = default)
+    => this.DownloadAsync($"export/{id}/download", cancellationToken);
+
+  /// <summary>Downloads a specific user history export.</summary>
+  /// <param name="id">The ID of the user history export to download.</param>
+  /// <param name="folder">The folder where the export's data file should be stored.</param>
+  /// <param name="file">
+  /// The file name to use for the export's data file; this must not include any path component. If this is <see langword="null"/>
+  /// or not specified, the file name provided by the server (also reported in <see cref="IExportInfo.FileName"/>) will be used.
+  /// </param>
+  /// <param name="overwrite">Indicates whether the output file should be overwritten if it exists already.</param>
+  /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
+  /// <returns>A stream with the export data zip file's contents.</returns>
+  /// <exception cref="ArgumentException">When <paramref name="file"/> is not a simple file name.</exception>
+  /// <exception cref="ArgumentNullException">
+  /// When <paramref name="file"/> was <see langword="null"/> or not specified, and the server did not provide a file name either.
+  /// </exception>
+  /// <exception cref="HttpError">
+  /// When the web service sends a response indicating an error. Error code 404 is returned when the specified ID does not exist,
+  /// belongs to a user other than the one whose token is set in <see cref="UserToken"/>, has not yet completed processing, or has
+  /// had its data file deleted from the server.
+  /// </exception>
+  /// <exception cref="HttpRequestException">When there was a problem sending the web service request.</exception>
+  /// <exception cref="IOException">
+  /// When there was a problem writing the data file to disk. This includes cases where the file already exists and
+  /// <paramref name="overwrite"/> was not specified as <see langword="true"/>.
+  /// </exception>
+  public Task DownloadUserHistoryExportAsync(int id, string folder, string? file = null, bool overwrite = false,
+                                             CancellationToken cancellationToken = default)
+    => this.DownloadAsync($"export/{id}/download", folder, file, overwrite, cancellationToken);
 
   #endregion
 
