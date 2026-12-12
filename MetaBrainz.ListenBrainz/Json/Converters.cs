@@ -18,6 +18,7 @@ internal static class Converters {
       yield return ArtistStatisticsReader.Instance;
       yield return EraActivityReader.Instance;
       yield return ErrorInfoReader.Instance;
+      yield return ExportInfoReader.Instance;
       yield return FetchedListensReader.Instance;
       yield return FoundFeedbackReader.Instance;
       yield return FoundPlaylistsReader.Instance;
@@ -32,6 +33,7 @@ internal static class Converters {
       yield return ReleaseGroupListenersReader.Instance;
       yield return ReleaseGroupStatisticsReader.Instance;
       yield return ReleaseStatisticsReader.Instance;
+      yield return SimpleResultReader.Instance;
       yield return TokenValidationResultReader.Instance;
       yield return UserDailyActivityReader.Instance;
       yield return YearInMusicReader.Instance;
@@ -40,6 +42,7 @@ internal static class Converters {
 
   public static IEnumerable<JsonConverter> Writers {
     get {
+      yield return ExportRequestWriter.Instance;
       yield return ListenPayloadWriter.Instance;
       yield return ListenDataPayloadWriter.Instance;
       yield return RecordingFeedbackWriter.Instance;

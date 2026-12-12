@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -31,24 +32,53 @@ public sealed partial class ListenBrainz {
   private Uri BuildUri(string path, string? extra = null)
     => new UriBuilder(this.UrlScheme, this.Server, this.Port, ListenBrainz.WebServiceRoot + path, extra).Uri;
 
-  private async Task<TInterface> GetAsync<TInterface, TObject>(string address, IDictionary<string, string>? options,
-                                                               CancellationToken cancellationToken = default)
-  where TInterface : class
-  where TObject : class, TInterface {
-    var response = await this.PerformRequestAsync(address, HttpMethod.Get, null, options, cancellationToken).ConfigureAwait(false);
-    var task = JsonUtils.GetJsonContentAsync<TObject>(response, ListenBrainz.JsonReaderOptions, cancellationToken);
-    return await task.ConfigureAwait(false);
+  private async Task<Stream> DownloadAsync(string endPoint, CancellationToken ct = default) {
+    // Note: no 'using' in this case.
+    var response = await this.PerformDownloadAsync(endPoint, ct).ConfigureAwait(false);
+    if (response.StatusCode is not HttpStatusCode.NoContent) {
+      // We cannot dispose the response here, because that would invalidate the stream.
+      return await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+    }
+    response.Dispose();
+    return Stream.Null;
   }
 
-  private async Task<TInterface?> GetOptionalAsync<TInterface, TObject>(string address, IDictionary<string, string>? options,
-                                                                        CancellationToken cancellationToken = default)
-  where TInterface : class
-  where TObject : class, TInterface {
-    var response = await this.PerformRequestAsync(address, HttpMethod.Get, null, options, cancellationToken).ConfigureAwait(false);
+  private async Task DownloadAsync(
+    string endPoint, string folder, string? file = null, bool overwrite = false, CancellationToken ct = default
+  ) {
+    using var response = await this.PerformDownloadAsync(endPoint, ct).ConfigureAwait(false);
+    file ??= response.Content.Headers.ContentDisposition?.FileName;
+    if (file is null) {
+      throw new ArgumentNullException(nameof(file), "No file name provided, and the request did not provide a default name.");
+    }
+    if (file.ContainsAny(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar, Path.VolumeSeparatorChar)) {
+      var msg = $"The file name for a download ({file}) should be a simple file name without directory/drive components.";
+      throw new ArgumentException(msg, nameof(file));
+    }
+    var path = Path.Combine(folder, file);
+    await using var fs = new FileStream(path, overwrite ? FileMode.Create : FileMode.CreateNew, FileAccess.Write);
+    if (response.StatusCode is not HttpStatusCode.NoContent) {
+      await using var rs = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+      await rs.CopyToAsync(fs, ct);
+    }
+  }
+
+  private async Task<TInterface> GetAsync<TInterface, TObject>(
+    string endPoint, IDictionary<string, string>? options = null, CancellationToken ct = default
+  ) where TInterface : class where TObject : class, TInterface {
+    using var response = await this.PerformGetAsync(endPoint, options, ct).ConfigureAwait(false);
+    var jsonTask = JsonUtils.GetJsonContentAsync<TObject>(response, ListenBrainz.JsonReaderOptions, ct);
+    return await jsonTask.ConfigureAwait(false);
+  }
+
+  private async Task<TInterface?> GetOptionalAsync<TInterface, TObject>(
+    string endPoint, IDictionary<string, string>? options = null, CancellationToken ct = default
+  ) where TInterface : class where TObject : class, TInterface {
+    using var response = await this.PerformGetAsync(endPoint, options, ct).ConfigureAwait(false);
     if (response.StatusCode == HttpStatusCode.NoContent) {
       return null;
     }
-    var task = JsonUtils.GetJsonContentAsync<TObject>(response, ListenBrainz.JsonReaderOptions, cancellationToken);
+    var task = JsonUtils.GetJsonContentAsync<TObject>(response, ListenBrainz.JsonReaderOptions, ct);
     return await task.ConfigureAwait(false);
   }
 
@@ -63,9 +93,23 @@ public sealed partial class ListenBrainz {
     return options;
   }
 
-  private async Task<HttpResponseMessage> PerformRequestAsync(string endPoint, HttpMethod method, HttpContent? body,
-                                                              IDictionary<string, string>? options,
-                                                              CancellationToken cancellationToken = default) {
+  private Task<HttpResponseMessage> PerformDownloadAsync(string endPoint, CancellationToken ct)
+    => this.PerformRequestAsync(endPoint, HttpMethod.Get, null, null, HttpCompletionOption.ResponseHeadersRead, ct);
+
+  private Task<HttpResponseMessage> PerformGetAsync(string endPoint, IDictionary<string, string>? options, CancellationToken ct)
+    => this.PerformRequestAsync(endPoint, HttpMethod.Get, null, options, HttpCompletionOption.ResponseContentRead, ct);
+
+  private Task<HttpResponseMessage> PerformPostAsync(
+    string endPoint, string? body, IDictionary<string, string>? options = null, CancellationToken ct = default
+  ) {
+    var content = body is null ? null : new StringContent(body, Encoding.UTF8, "application/json");
+    return this.PerformRequestAsync(endPoint, HttpMethod.Post, content, options, HttpCompletionOption.ResponseContentRead, ct);
+  }
+
+  private async Task<HttpResponseMessage> PerformRequestAsync(
+    string endPoint, HttpMethod method, HttpContent? content, IDictionary<string, string>? options, HttpCompletionOption co,
+    CancellationToken ct
+  ) {
     var request = new HttpRequestMessage(method, this.BuildUri(endPoint, ListenBrainz.QueryString(options)));
     var ts = ListenBrainz.TraceSource;
     ts.TraceEvent(TraceEventType.Verbose, 1, "WEB SERVICE REQUEST: {0} {1}", method.Method, request.RequestUri);
@@ -84,30 +128,30 @@ public sealed partial class ListenBrainz {
         userAgent.Add(ListenBrainz.LibraryComment);
       }
     }
+    request.Content = content;
     if (ts.Switch.ShouldTrace(TraceEventType.Verbose)) {
       ts.TraceEvent(TraceEventType.Verbose, 2, "HEADERS: {0}", TextUtils.FormatMultiLine(request.Headers.ToString()));
       if (request.Content is not null) {
         var headers = request.Content.Headers;
         ts.TraceEvent(TraceEventType.Verbose, 3, "BODY ({0}, {1} bytes): {2}", headers.ContentType, headers.ContentLength ?? 0,
-                      TextUtils.FormatMultiLine(await request.Content.ReadAsStringAsync(cancellationToken)));
+                      TextUtils.FormatMultiLine(await request.Content.ReadAsStringAsync(ct)));
       }
       else {
         ts.TraceEvent(TraceEventType.Verbose, 3, "NO BODY");
       }
     }
-    request.Content = body;
-    var response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
+    var response = await client.SendAsync(request, co, ct).ConfigureAwait(false);
     if (ts.Switch.ShouldTrace(TraceEventType.Verbose)) {
       ts.TraceEvent(TraceEventType.Verbose, 4, "WEB SERVICE RESPONSE: {0:D}/{0} '{1}' (v{2})", response.StatusCode,
                     response.ReasonPhrase, response.Version);
       ts.TraceEvent(TraceEventType.Verbose, 5, "HEADERS: {0}", TextUtils.FormatMultiLine(response.Headers.ToString()));
-      var headers = response.Content.Headers;
-      ts.TraceEvent(TraceEventType.Verbose, 6, "CONTENT ({0}): {1} bytes", headers.ContentType, headers.ContentLength ?? 0);
+      ts.TraceEvent(TraceEventType.Verbose, 6, "CONTENT HEADERS: {0}",
+                    TextUtils.FormatMultiLine(response.Content.Headers.ToString()));
     }
     var rateLimitInfo = new RateLimitInfo(response.Headers);
     this.RateLimitInfo = rateLimitInfo;
     try {
-      return await response.EnsureSuccessfulAsync(cancellationToken).ConfigureAwait(false);
+      return await response.EnsureSuccessfulAsync(ct).ConfigureAwait(false);
     }
     catch (HttpError error) {
       // If we get an error with content that can be interpreted as an ErrorInfo structure, wrap it in an error containing that info
@@ -141,21 +185,38 @@ public sealed partial class ListenBrainz {
     }
   }
 
-  private Task PostAsync<T>(string address, T content, IDictionary<string, string>? options,
-                            CancellationToken cancellationToken = default)
-    => this.PostAsync(address, JsonSerializer.Serialize(content, ListenBrainz.JsonWriterOptions), options, cancellationToken);
+  private Task PostAsync<T>(
+    string endPoint, T content, IDictionary<string, string>? options = null, CancellationToken ct = default
+  ) {
+    var body = JsonSerializer.Serialize(content, ListenBrainz.JsonWriterOptions);
+    return this.PostAsync(endPoint, body, options, ct);
+  }
 
-  private async Task PostAsync(string address, string body, IDictionary<string, string>? options,
-                               CancellationToken cancellationToken = default) {
-    var content = new StringContent(body, Encoding.UTF8, "application/json");
-    var performRequest = this.PerformRequestAsync(address, HttpMethod.Post, content, options, cancellationToken);
-    var response = await performRequest.ConfigureAwait(false);
+  private Task<TInterface> PostAsync<TInterface, TObject, TContent>(
+    string endPoint, TContent content, IDictionary<string, string>? options = null, CancellationToken ct = default
+  ) where TInterface : class where TObject : class, TInterface {
+    var body = JsonSerializer.Serialize(content, ListenBrainz.JsonWriterOptions);
+    return this.PostAsync<TInterface, TObject>(endPoint, body, options, ct);
+  }
+
+  private async Task PostAsync(
+    string endPoint, string? body, IDictionary<string, string>? options = null, CancellationToken ct = default
+  ) {
+    using var response = await this.PerformPostAsync(endPoint, body, options, ct).ConfigureAwait(false);
     if (ListenBrainz.TraceSource.Switch.ShouldTrace(TraceEventType.Verbose)) {
-      var message = await response.GetStringContentAsync(cancellationToken).ConfigureAwait(false);
+      var message = await response.GetStringContentAsync(ct).ConfigureAwait(false);
       if (message.Length > 0) {
         ListenBrainz.TraceSource.TraceEvent(TraceEventType.Verbose, 10, "MESSAGE: {0}", TextUtils.FormatMultiLine(message));
       }
     }
+  }
+
+  private async Task<TInterface> PostAsync<TInterface, TObject>(
+    string endPoint, string? body, IDictionary<string, string>? options = null, CancellationToken ct = default
+  ) where TInterface : class where TObject : class, TInterface {
+    using var response = await this.PerformPostAsync(endPoint, body, options, ct).ConfigureAwait(false);
+    var task = JsonUtils.GetJsonContentAsync<TObject>(response, ListenBrainz.JsonReaderOptions, ct);
+    return await task.ConfigureAwait(false);
   }
 
   #endregion

@@ -9,6 +9,30 @@
 
 ## Namespace: MetaBrainz.ListenBrainz
 
+### Type: ExportStatus
+
+```cs
+public enum ExportStatus {
+
+  Completed = 0,
+  Running = 1,
+  Unknown = 3,
+  Waiting = 2,
+
+}
+```
+
+### Type: ExportType
+
+```cs
+public enum ExportType {
+
+  Unknown = 1,
+  UserHistory = 0,
+
+}
+```
+
 ### Type: LBRadioMode
 
 ```cs
@@ -134,7 +158,13 @@ public sealed class ListenBrainz : System.IDisposable {
 
   public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.ILBRadioPlaylist> CreateLBRadioPlaylistAsync(string prompt, LBRadioMode mode, System.Threading.CancellationToken cancellationToken = default);
 
+  public System.Threading.Tasks.Task<bool> DeleteUserHistoryExportAsync(int id, System.Threading.CancellationToken cancellationToken = default);
+
   public sealed override void Dispose();
+
+  public System.Threading.Tasks.Task<System.IO.Stream> DownloadUserHistoryExportAsync(int id, System.Threading.CancellationToken cancellationToken = default);
+
+  public System.Threading.Tasks.Task DownloadUserHistoryExportAsync(int id, string folder, string? file = null, bool overwrite = false, System.Threading.CancellationToken cancellationToken = default);
 
   protected override void Finalize();
 
@@ -220,6 +250,8 @@ public sealed class ListenBrainz : System.IDisposable {
 
   public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IReleaseStatistics?> GetReleaseStatisticsAsync(string user, int? count = default, int? offset = default, StatisticsRange? range = default, System.Threading.CancellationToken cancellationToken = default);
 
+  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IExportInfo> GetUserHistoryExportAsync(int id, System.Threading.CancellationToken cancellationToken = default);
+
   public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IYearInMusic?> GetYearInMusicAsync(string user, System.Threading.CancellationToken cancellationToken = default);
 
   public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IYearInMusic?> GetYearInMusicAsync(string user, int year, System.Threading.CancellationToken cancellationToken = default);
@@ -231,6 +263,14 @@ public sealed class ListenBrainz : System.IDisposable {
   public System.Threading.Tasks.Task ImportListensAsync(System.Collections.Generic.IEnumerable<MetaBrainz.ListenBrainz.Interfaces.ISubmittedListen> listens, System.Threading.CancellationToken cancellationToken = default);
 
   public System.Threading.Tasks.Task ImportListensAsync(System.Threading.CancellationToken cancellationToken, params MetaBrainz.ListenBrainz.Interfaces.ISubmittedListen[] listens);
+
+  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IExportInfo[]> ListUserHistoryExportsAsync(System.Threading.CancellationToken cancellationToken = default);
+
+  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IExportInfo> RequestUserHistoryExportAsync(System.DateTimeOffset? rangeStart, System.DateTimeOffset? rangeEnd, System.Threading.CancellationToken cancellationToken = default);
+
+  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IExportInfo> RequestUserHistoryExportAsync(System.Threading.CancellationToken cancellationToken = default);
+
+  public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.IExportInfo> RequestUserHistoryExportAsync(long? rangeStart, long? rangeEnd, System.Threading.CancellationToken cancellationToken = default);
 
   public System.Threading.Tasks.Task SetLatestImportAsync(string user, System.DateTimeOffset timestamp, System.Threading.CancellationToken cancellationToken = default);
 
@@ -662,6 +702,54 @@ public interface IDailyActivity : MetaBrainz.Common.Json.IJsonBasedObject {
 public interface IEraActivity : IStatistics, MetaBrainz.Common.Json.IJsonBasedObject {
 
   System.Collections.Generic.IReadOnlyList<IYearlyActivity>? Activity {
+    public abstract get;
+  }
+
+}
+```
+
+### Type: IExportInfo
+
+```cs
+public interface IExportInfo {
+
+  System.DateTimeOffset? AvailableUntil {
+    public abstract get;
+  }
+
+  System.DateTimeOffset? Created {
+    public abstract get;
+  }
+
+  string? FileName {
+    public abstract get;
+  }
+
+  long? FileSize {
+    public abstract get;
+  }
+
+  int Id {
+    public abstract get;
+  }
+
+  string Progress {
+    public abstract get;
+  }
+
+  System.DateTimeOffset? RangeEnd {
+    public abstract get;
+  }
+
+  System.DateTimeOffset? RangeStart {
+    public abstract get;
+  }
+
+  MetaBrainz.ListenBrainz.ExportStatus Status {
+    public abstract get;
+  }
+
+  MetaBrainz.ListenBrainz.ExportType Type {
     public abstract get;
   }
 
