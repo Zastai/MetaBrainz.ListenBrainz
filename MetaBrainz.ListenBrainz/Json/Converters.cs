@@ -41,6 +41,7 @@ internal static class Converters {
 
   public static IEnumerable<JsonConverter> Writers {
     get {
+      yield return ExportRequestWriter.Instance;
       yield return ListenPayloadWriter.Instance;
       yield return ListenDataPayloadWriter.Instance;
       yield return RecordingFeedbackWriter.Instance;

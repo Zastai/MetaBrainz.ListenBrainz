@@ -12,6 +12,59 @@ namespace MetaBrainz.ListenBrainz;
 
 public sealed partial class ListenBrainz {
 
+  #region /1/export
+
+  /// <summary>Requests a complete history export for the user whose token is set in <see cref="UserToken"/>.</summary>
+  /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
+  /// <returns>Information about the requested user history export.</returns>
+  /// <exception cref="HttpError">When the web service sends a response indicating an error.</exception>
+  /// <exception cref="HttpRequestException">When there was a problem sending the web service request.</exception>
+  public Task<IExportInfo> RequestUserHistoryExportAsync(CancellationToken cancellationToken = default)
+    => this.PostAsync<IExportInfo, ExportInfo>("export", null, null, cancellationToken);
+
+  /// <summary>Requests a partial history export for the user whose token is set in <see cref="UserToken"/>.</summary>
+  /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
+  /// <param name="rangeStart">
+  /// The start of the date range to export (with a precision of seconds), or <see langword="null"/> to start from the user's very
+  /// first listen.
+  /// </param>
+  /// <param name="rangeEnd">
+  /// The end of the date range to export (with a precision of seconds), or <see langword="null"/> to end at the user's most recent
+  /// listen.
+  /// </param>
+  /// <returns>Information about the requested user history export.</returns>
+  /// <exception cref="HttpError">When the web service sends a response indicating an error.</exception>
+  /// <exception cref="HttpRequestException">When there was a problem sending the web service request.</exception>
+  public Task<IExportInfo> RequestUserHistoryExportAsync(DateTimeOffset? rangeStart, DateTimeOffset? rangeEnd,
+                                                         CancellationToken cancellationToken = default)
+    => this.RequestUserHistoryExportAsync(rangeStart?.ToUnixTimeSeconds(), rangeEnd?.ToUnixTimeSeconds(), cancellationToken);
+
+  /// <summary>Requests a partial history export for the user whose token is set in <see cref="UserToken"/>.</summary>
+  /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
+  /// <param name="rangeStart">
+  /// The start of the date range to export (expressed as the number of seconds since
+  /// <see cref="DateTimeOffset.UnixEpoch">the Unix time epoch</see>), or <see langword="null"/> to start from the user's very first
+  /// listen.
+  /// </param>
+  /// <param name="rangeEnd">
+  /// The end of the date range to export (expressed as the number of seconds since
+  /// <see cref="DateTimeOffset.UnixEpoch">the Unix time epoch</see>), or <see langword="null"/> to end at the user's most recent
+  /// listen.
+  /// </param>
+  /// <returns>Information about the requested user history export.</returns>
+  /// <exception cref="HttpError">When the web service sends a response indicating an error.</exception>
+  /// <exception cref="HttpRequestException">When there was a problem sending the web service request.</exception>
+  public Task<IExportInfo> RequestUserHistoryExportAsync(long? rangeStart, long? rangeEnd,
+                                                         CancellationToken cancellationToken = default) {
+    var request = new ExportRequest {
+      RangeStart = rangeStart,
+      RangeEnd = rangeEnd,
+    };
+    return this.PostAsync<IExportInfo, ExportInfo, ExportRequest>("export", request, null, cancellationToken);
+  }
+
+  #endregion
+
   #region /1/export/{id}
 
   /// <summary>
