@@ -14,11 +14,12 @@ public sealed partial class ListenBrainz {
 
   #region /1/export/{id}
 
-  /// <summary>Gets information about a specific user history export.</summary>
+  /// <summary>
+  /// Gets information about a specific history export for the user whose token is set in <see cref="UserToken"/>.
+  /// </summary>
   /// <param name="id">The ID of the user history export to retrieve.</param>
   /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
   /// <returns>The requested user history export.</returns>
-  /// <remarks>This requires <see cref="UserToken"/> to be set.</remarks>
   /// <exception cref="HttpError">
   /// When the web service sends a response indicating an error. Error code 404 is returned when the specified ID either does not
   /// exist, or belongs to a user other than the one whose token is set in <see cref="UserToken"/>.
@@ -31,11 +32,10 @@ public sealed partial class ListenBrainz {
 
   #region /1/export/{id}/delete
 
-  /// <summary>Deletes a specific user history export.</summary>
+  /// <summary>Deletes a specific history export for the user whose token is set in <see cref="UserToken"/>.</summary>
   /// <param name="id">The ID of the user history export to delete.</param>
   /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
   /// <return>A task that will perform the operation.</return>
-  /// <remarks>This requires <see cref="UserToken"/> to be set.</remarks>
   /// <exception cref="HttpError">
   /// When the web service sends a response indicating an error. Error code 404 is returned when the specified ID either does not
   /// exist, or belongs to a user other than the one whose token is set in <see cref="UserToken"/>.
@@ -50,7 +50,7 @@ public sealed partial class ListenBrainz {
 
   #region /1/export/{id}/download
 
-  /// <summary>Downloads a specific user history export.</summary>
+  /// <summary>Downloads a specific history export for the user whose token is set in <see cref="UserToken"/>.</summary>
   /// <param name="id">The ID of the user history export to download.</param>
   /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
   /// <returns>A stream with the export data file's contents.</returns>
@@ -63,7 +63,7 @@ public sealed partial class ListenBrainz {
   public Task<Stream> DownloadUserHistoryExportAsync(int id, CancellationToken cancellationToken = default)
     => this.DownloadAsync($"export/{id}/download", cancellationToken);
 
-  /// <summary>Downloads a specific user history export.</summary>
+  /// <summary>Downloads a specific history export for the user whose token is set in <see cref="UserToken"/>.</summary>
   /// <param name="id">The ID of the user history export to download.</param>
   /// <param name="folder">The folder where the export's data file should be stored.</param>
   /// <param name="file">
@@ -95,7 +95,7 @@ public sealed partial class ListenBrainz {
 
   #region /1/export/list
 
-  /// <summary>Lists the user history exports for the user whose token is set in <see cref="UserToken"/>.</summary>
+  /// <summary>Lists the history exports for the user whose token is set in <see cref="UserToken"/>.</summary>
   /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
   /// <returns>
   /// The user history exports for the authenticated user; this will be an empty array when no exports were requested (or they have
