@@ -158,7 +158,7 @@ public sealed class ListenBrainz : System.IDisposable {
 
   public System.Threading.Tasks.Task<MetaBrainz.ListenBrainz.Interfaces.ILBRadioPlaylist> CreateLBRadioPlaylistAsync(string prompt, LBRadioMode mode, System.Threading.CancellationToken cancellationToken = default);
 
-  public System.Threading.Tasks.Task DeleteUserHistoryExportAsync(int id, System.Threading.CancellationToken cancellationToken = default);
+  public System.Threading.Tasks.Task<bool> DeleteUserHistoryExportAsync(int id, System.Threading.CancellationToken cancellationToken = default);
 
   public sealed override void Dispose();
 

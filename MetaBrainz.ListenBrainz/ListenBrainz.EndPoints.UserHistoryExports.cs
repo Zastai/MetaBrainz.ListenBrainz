@@ -88,15 +88,20 @@ public sealed partial class ListenBrainz {
   /// <summary>Deletes a specific history export for the user whose token is set in <see cref="UserToken"/>.</summary>
   /// <param name="id">The ID of the user history export to delete.</param>
   /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
-  /// <return>A task that will perform the operation.</return>
+  /// <return><see langword="true"/> when the deletion succeeded; <see langword="false"/> otherwise.</return>
+  /// <remarks>
+  /// Currently, all errors are reported as HTTP errors, which are mapped to exceptions; so, in practice, this will always return
+  /// <see langword="true"/>.
+  /// </remarks>
   /// <exception cref="HttpError">
   /// When the web service sends a response indicating an error. Error code 404 is returned when the specified ID either does not
   /// exist, or belongs to a user other than the one whose token is set in <see cref="UserToken"/>.
   /// </exception>
   /// <exception cref="HttpRequestException">When there was a problem sending the web service request.</exception>
-  public Task DeleteUserHistoryExportAsync(int id, CancellationToken cancellationToken = default) {
-    // This returns '{ "success": true }' - should that be validated? Or should this be changed to return a bool?
-    return this.PostAsync($"export/{id}/delete", "", null, cancellationToken);
+  public async Task<bool> DeleteUserHistoryExportAsync(int id, CancellationToken cancellationToken = default) {
+    // This is documented as always returning '{ "success": true }'; return the success value, in case that ever changes.
+    var result = await this.PostAsync<SimpleResult, SimpleResult>($"export/{id}/delete", "", null, cancellationToken);
+    return result.Success;
   }
 
   #endregion

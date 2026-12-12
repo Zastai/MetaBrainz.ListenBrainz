@@ -33,6 +33,7 @@ internal static class Converters {
       yield return ReleaseGroupListenersReader.Instance;
       yield return ReleaseGroupStatisticsReader.Instance;
       yield return ReleaseStatisticsReader.Instance;
+      yield return SimpleResultReader.Instance;
       yield return TokenValidationResultReader.Instance;
       yield return UserDailyActivityReader.Instance;
       yield return YearInMusicReader.Instance;
