@@ -13,6 +13,8 @@ internal sealed class ExportInfo : JsonBasedObject, IExportInfo {
 
   public string? FileName { get; init; }
 
+  public long? FileSize { get; init; }
+
   public required int Id { get; init; }
 
   public required string Progress { get; init; }

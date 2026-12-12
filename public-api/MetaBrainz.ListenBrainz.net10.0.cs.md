@@ -725,6 +725,10 @@ public interface IExportInfo {
     public abstract get;
   }
 
+  long? FileSize {
+    public abstract get;
+  }
+
   int Id {
     public abstract get;
   }

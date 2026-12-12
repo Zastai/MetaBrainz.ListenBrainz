@@ -15,9 +15,13 @@ public interface IExportInfo {
   /// <summary>The time at which the export was requested.</summary>
   DateTimeOffset? Created { get; }
 
-  /// <summary>The (default) name of the export's data file.</summary>
-  /// <remarks>This is only set on completed exports.</remarks>
+  /// <summary>The name of the export's data file on the server.</summary>
+  /// <remarks>This is only set once the export has started processing.</remarks>
   string? FileName { get; }
+
+  /// <summary>The size of the export's data file on the server, in bytes.</summary>
+  /// <remarks>This is only set on completed exports.</remarks>
+  long? FileSize { get; }
 
   /// <summary>The export identifier, for use in other requests.</summary>
   int Id { get; }

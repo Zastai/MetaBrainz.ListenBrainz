@@ -17,6 +17,7 @@ internal sealed class ExportInfoReader : ObjectReader<ExportInfo> {
     DateTimeOffset? availableUntil = null;
     DateTimeOffset? created = null;
     string? fileName = null;
+    long? fileSize = null;
     int? id = null;
     string? progress = null;
     DateTimeOffset? rangeEnd = null;
@@ -45,6 +46,9 @@ internal sealed class ExportInfoReader : ObjectReader<ExportInfo> {
             break;
           case "filename":
             fileName = reader.GetString();
+            break;
+          case "filesize":
+            fileSize = reader.GetInt64();
             break;
           case "progress":
             progress = reader.GetString();
@@ -81,6 +85,7 @@ internal sealed class ExportInfoReader : ObjectReader<ExportInfo> {
       AvailableUntil = availableUntil,
       Created = created,
       FileName = fileName,
+      FileSize = fileSize,
       Id = id ?? throw new MissingProperty("export_id"),
       Progress = progress ?? throw new MissingProperty("progress"),
       RangeEnd = rangeEnd,
